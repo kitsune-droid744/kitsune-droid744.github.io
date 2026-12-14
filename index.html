@@ -5,279 +5,343 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kitsune.Hub</title>
 <style>
-:root{--g:#2bff4a;--card:#161616;--line:#2a2a2a}
+:root{--g:#2bff4a;--card:#161616;--line:#2a2a2a;--txt:#eee}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#050505;color:#eee;font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-header{background:#0d0d0d;border-bottom:2px solid var(--g);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:10}
-.logo{color:var(--g);font-weight:bold;font-size:21px;user-select:none;white-space:nowrap;cursor:pointer}
-nav{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav a{color:#bbb;text-decoration:none;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap}
-nav a.active{background:var(--g);color:#000;font-weight:bold}
-main{flex:1;padding:22px 16px;max-width:900px;margin:0 auto;width:100%}
-.page{display:none}
-.page.active{display:block}
-h1{color:var(--g);margin-bottom:14px;font-size:28px}
-p{color:#ccc;line-height:1.55;margin-bottom:12px}
-.btn{background:var(--g);color:#000;border:none;padding:12px 22px;font-size:15px;font-weight:bold;border-radius:10px;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--g);border:2px solid var(--g)}
-#nick{color:var(--g);font-size:26px;font-weight:bold;margin:10px 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.card h3{color:#fff;margin-bottom:8px;font-size:16px;word-break:break-word}
-.card .meta{color:#888;font-size:12px;margin-bottom:10px}
-.card .row{display:flex;gap:8px;flex-wrap:wrap}
-.card .row a,.card .row button{font-size:12px;padding:7px 10px;border-radius:8px;text-decoration:none;cursor:pointer;border:none}
-.b-pri{background:var(--g);color:#000;font-weight:bold}
-.b-sec{background:#222;color:#ddd;border:1px solid var(--line)!important}
-.b-del{background:#3a1414;color:#ff8888}
-.avatar{width:120px;height:120px;border-radius:50%;border:3px solid var(--g);object-fit:cover;background:var(--card);display:block;margin-bottom:16px}
-footer{border-top:1px solid var(--line);padding:16px;text-align:center;color:#777;font-size:13px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-.overlay.show{display:flex}
-.modal{background:#111;border:2px solid var(--g);border-radius:14px;padding:18px;width:100%;max-width:480px;max-height:85vh;overflow:auto}
-.modal h2{color:var(--g);font-size:18px;margin-bottom:10px}
-.modal label{display:block;color:#999;font-size:12px;margin:10px 0 4px}
-.modal input,.modal select,.modal textarea{width:100%;background:#1c1c1c;border:1px solid var(--line);color:#eee;border-radius:8px;padding:10px;font-size:14px}
-.modal textarea{min-height:140px;font-family:monospace;font-size:12px}
-.mrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.stat{display:flex;justify-content:space-between;color:#ccc;font-size:14px;padding:6px 0;border-bottom:1px solid #1e1e1e}
-pre{background:#0c0c0c;color:#9f9;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:50vh;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-word}
+body{font-family:Arial,sans-serif;background:#050505;color:var(--txt)}
+header{position:sticky;top:0;background:#0d0d0d;border-bottom:2px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.logo{font-weight:bold;font-size:20px}.logo span{color:var(--g)}
+.wrap{max-width:700px;margin:0 auto;padding:16px}
+.btn{display:inline-block;background:var(--g);color:#000;border:none;padding:10px 18px;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer}
+.btn2{background:#222;color:var(--txt);border:1px solid var(--line)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
+.hero h1{font-size:24px;margin-bottom:8px}
+.hero p{color:#aaa;font-size:14px;line-height:1.5}
+.stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.stat{flex:1;min-width:90px;background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--g)}
+.stat small{color:#888;font-size:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.card h3{margin-bottom:6px}
+.card p{color:#aaa;font-size:14px;line-height:1.5}
+.codebox{display:none;margin-top:12px;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:monospace;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;color:#9f9}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row .btn{padding:8px 14px;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;align-items:center;justify-content:center}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:92%;max-width:380px}
+.dl-choice{display:block;width:100%;margin:8px 0;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d0d0d;color:var(--txt);font-size:15px;cursor:pointer}
+.dl-choice b{color:var(--g)}
+input,textarea{width:100%;background:#0d0d0d;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:14px;margin-top:6px}
+.com{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+.com .who{color:var(--g);font-weight:bold}
+.com .when{color:#777;font-size:11px}
+.com button{background:none;border:none;color:#f66;cursor:pointer;float:right;font-size:12px}
+.faq details{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.faq summary{cursor:pointer;font-weight:bold}
+.faq p{color:#aaa;font-size:14px;margin-top:8px;line-height:1.5}
+footer{margin-top:24px;padding:16px;text-align:center;color:#666;font-size:12px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#000;padding:10px 20px;border-radius:20px;font-weight:bold;display:none;z-index:99}
+h2{margin-top:24px;font-size:18px}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" id="logo">kitsune.Hub</div>
-  <nav>
-    <a data-page="home" class="active">Главная</a>
-    <a data-page="projects">Проекты</a>
-    <a data-page="about">Обо мне</a>
-    <a data-page="contacts">Контакты</a>
-  </nav>
+  <div class="logo">kitsune<span>.Hub</span></div>
+  <button class="btn" onclick="openDonate()">Задонатить</button>
 </header>
+<div class="wrap">
 
-<main>
-  <section id="page-home" class="page active">
-    <h1>Привет, я mopso200999</h1>
-    <p>Здесь мои проекты: скрипты, игры в Roblox и всё, что я делаю руками.</p>
-    <p><button class="btn" id="likeBtn">❤ Нравится</button> <span id="likeCount" style="color:#999;font-size:14px;margin-left:8px"></span></p>
-  </section>
-
-  <section id="page-projects" class="page">
-    <h1>Проекты</h1>
-    <button class="btn" id="addBtn" hidden>+ Добавить проект</button>
-    <div id="projGrid" class="grid"></div>
-    <p id="emptyMsg" style="color:#777">Пока пусто. Проекты появятся здесь.</p>
-  </section>
-
-  <section id="page-about" class="page">
-    <h1>Обо мне</h1>
-    <img class="avatar" src="" alt="Аватарка">
-    <p>Занимаюсь Roblox-разработкой и скриптами на Lua, учу C++ и разбираюсь в нейросетях.</p>
-  </section>
-
-  <section id="page-contacts" class="page">
-    <h1>Контакты</h1>
-    <p>Мой ник в Roblox / Discord:</p>
-    <div id="nick">mopso200999</div>
-    <button class="btn" id="copyNick">Скопировать ник</button>
-  </section>
-</main>
-
-<footer>
-  <span id="views">👁 0 просмотров</span> · kitsune.Hub — сделано своими руками
-</footer>
-
-<div class="overlay" id="adminOv">
-  <div class="modal">
-    <h2>Админ-панель</h2>
-    <label>Тип проекта</label>
-    <select id="pType"><option value="link">Ссылка</option><option value="file">Файл</option><option value="code" selected>Код</option></select>
-    <label>Название</label><input id="pName" placeholder="Название проекта">
-    <label>Описание (необязательно)</label><input id="pDesc" placeholder="Пара слов о проекте">
-    <div id="fLink"><label>Ссылка (URL)</label><input id="pUrl" placeholder="https://..."></div>
-    <div id="fFile" hidden><label>Файл (до 3 МБ)</label><input id="pFile" type="file"></div>
-    <div id="fCode"><label>Код скрипта</label><textarea id="pCode" placeholder="Вставь код сюда"></textarea></div>
-    <div class="mrow">
-      <button class="btn" id="addProj">Добавить проект</button>
-      <button class="btn ghost" id="closeAdmin">Закрыть</button>
-    </div>
-    <h2 style="margin-top:18px">Статистика</h2>
-    <div class="stat"><span>👁 Просмотры</span><span id="stViews">0</span></div>
-    <div class="stat"><span>❤ Лайки</span><span id="stLikes">0</span></div>
-    <div class="mrow">
-      <button class="btn ghost" id="resetStats">Сбросить статистику</button>
-      <button class="btn red" id="logout" style="background:#c33;color:#fff">Выйти из админки</button>
-    </div>
+<div class="hero">
+  <h1>Официальный сайт KitsuneHub</h1>
+  <p>Привет! Здесь я выкладываю свои скрипты и проекты для Roblox. Самая свежая версия — v3.1: ESP с синим шерифом, автоубийства, слайдеры скорости. Скрипт всегда бесплатный, а если хочешь поддержать автора — шаурма сверху доната не помешает 🥙</p>
+  <div class="stats">
+    <div class="stat"><b id="stDays">0</b><small>дней сайту</small></div>
+    <div class="stat"><b id="stViews">0</b><small>просмотров</small></div>
+    <div class="stat"><b id="stLikes">0</b><small>лайков</small></div>
   </div>
 </div>
 
-<div class="overlay" id="codeOv">
-  <div class="modal">
-    <h2 id="codeTitle">Код</h2>
-    <pre id="codeView"></pre>
-    <div class="mrow">
-      <button class="btn" id="copyCode">Скопировать</button>
-      <button class="btn ghost" id="dlCode">Скачать .lua</button>
-      <button class="btn ghost" id="closeCode">Закрыть</button>
-    </div>
+<h2>Скрипты</h2>
+<div class="card">
+  <h3>KitsuneHub v3.1 — Murder Mystery 2</h3>
+  <p>ESP: убийца красным, шериф синим, обычные зелёным. Автоубийства за шерифа и за убийцу, телепорт к игрокам, настройка цветов интерфейса. Запускать через исполнитель Lua.</p>
+  <div class="row">
+    <button class="btn" onclick="toggleScript()">Показать скрипт</button>
+    <button class="btn btn2" onclick="copyScript()">Копировать</button>
+  </div>
+  <div class="codebox" id="scriptBox">-- KitsuneHub v3.1
+local Players = game:GetService("Players")
+local plr = Players.LocalPlayer
+local ui = Instance.new("ScreenGui")
+ui.Name = "KitsuneHub"
+ui.Parent = plr:WaitForChild("PlayerGui")
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 240, 0, 260)
+frame.Position = UDim2.new(0, 20, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = ui
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.Text = "KitsuneHub v3.1"
+title.TextColor3 = Color3.fromRGB(43, 255, 74)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.Parent = frame
+local espOn = true
+local autoSheriff = false
+local autoMurderer = false
+local function getRoles()
+  local sher, mur = nil, nil
+  for _, p in pairs(Players:GetPlayers()) do
+    local bp = p.Backpack
+    if bp then
+      if bp:FindFirstChild("Knife") then mur = p end
+      if bp:FindFirstChild("Gun") then sher = p end
+    end
+    local ch = p.Character
+    if ch then
+      if ch:FindFirstChild("Knife") then mur = p end
+      if ch:FindFirstChild("Gun") then sher = p end
+    end
+  end
+  return sher, mur
+end
+local function applyESP()
+  for _, p in pairs(Players:GetPlayers()) do
+    if p ~= plr and p.Character then
+      local hl = p.Character:FindFirstChild("kESP") or Instance.new("Highlight")
+      hl.Name = "kESP"
+      hl.FillTransparency = 0.6
+      local sher, mur = getRoles()
+      if p == mur then
+        hl.FillColor = Color3.fromRGB(255, 40, 40)
+      elseif p == sher then
+        hl.FillColor = Color3.fromRGB(40, 120, 255)
+      else
+        hl.FillColor = Color3.fromRGB(43, 255, 74)
+      end
+      hl.OutlineTransparency = 0
+      hl.Parent = p.Character
+    end
+  end
+end
+task.spawn(function()
+  while true do
+    if espOn then pcall(applyESP) end
+    local sher, mur = getRoles()
+    if autoSheriff and sher == plr and mur and mur.Character then
+      local c = plr.Character
+      if c then
+        pcall(function()
+          c:PivotTo(mur.Character.HumanoidRootPart.CFrame)
+        end)
+      end
+    end
+    if autoMurderer and mur == plr and sher and sher.Character then
+      local c = plr.Character
+      if c then
+        pcall(function()
+          c:PivotTo(sher.Character.HumanoidRootPart.CFrame)
+        end)
+      end
+    end
+    task.wait(0.3)
+  end
+end)
+local function mkBtn(txt, y, on)
+  local b = Instance.new("TextButton")
+  b.Size = UDim2.new(1, -20, 0, 34)
+  b.Position = UDim2.new(0, 10, 0, y)
+  b.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+  b.TextColor3 = Color3.fromRGB(255, 255, 255)
+  b.Text = txt .. (on and ": ВКЛ" or ": выкл")
+  b.Font = Enum.Font.Gotham
+  b.TextSize = 14
+  b.Parent = frame
+  return b
+end
+local b1 = mkBtn("ESP", 40, espOn)
+b1.MouseButton1Click:Connect(function()
+  espOn = not espOn
+  b1.Text = "ESP" .. (espOn and ": ВКЛ" or ": выкл")
+  if not espOn then
+    for _, p in pairs(Players:GetPlayers()) do
+      if p.Character and p.Character:FindFirstChild("kESP") then
+        p.Character.kESP:Destroy()
+      end
+    end
+  end
+end)
+local b2 = mkBtn("Автоубийство (шериф)", 82, autoSheriff)
+b2.MouseButton1Click:Connect(function()
+  autoSheriff = not autoSheriff
+  b2.Text = "Автоубийство (шериф)" .. (autoSheriff and ": ВКЛ" or ": выкл")
+end)
+local b3 = mkBtn("Автоубийство (убийца)", 124, autoMurderer)
+b3.MouseButton1Click:Connect(function()
+  autoMurderer = not autoMurderer
+  b3.Text = "Автоубийство (убийца)" .. (autoMurderer and ": ВКЛ" or ": выкл")
+end)
+local b4 = mkBtn("Скрыть меню", 166, false)
+b4.MouseButton1Click:Connect(function()
+  for i = 2, #frame:GetChildren() do
+    frame:GetChildren()[i].Visible = false
+  end
+  frame.Size = UDim2.new(0, 240, 0, 30)
+end)
+print("KitsuneHub v3.1 загружен")</div>
+</div>
+
+<h2>Комментарии</h2>
+<div class="card">
+  <input id="nick" placeholder="Твой ник">
+  <textarea id="msg" rows="3" placeholder="Твой комментарий"></textarea>
+  <div class="row">
+    <button class="btn" onclick="addCom()">Отправить</button>
+    <button class="btn btn2" id="adminBtn" onclick="adminLogin()">Войти</button>
+  </div>
+  <div id="coms"></div>
+</div>
+
+<h2>Частые вопросы</h2>
+<div class="faq card">
+  <details><summary>Скрипт не запускается — что делать?</summary>
+  <p>Проверь, что копируешь код целиком, от первой строки до последней. Если в консоли ошибка Incomplete statement на строке 1 — значит, при копировании обрезалось начало кода. Скопируй заново полностью.</p></details>
+  <details><summary>Кнопка «Копировать» не срабатывает?</summary>
+  <p>Теперь у неё есть запасной способ: если браузер отказался копировать обычным путём, включается старый метод через невидимое текстовое поле. Если всё равно не работает — выдели текст в окошке вручную и скопируй.</p></details>
+  <details><summary>Как работает донат?</summary>
+  <p>Кнопка «Задонатить» открывает сбор через Т-Банк. Выбираешь порцию — одна шаурма, две или весь фастфуд — и переводишь любую сумму по ссылке.</p></details>
+  <details><summary>Скрипт безопасен?</summary>
+  <p>Я пишу и проверяю его сам, но любые сторонние скрипты в играх — на твой риск. Аккаунт могут ограничить, так что думай, где его запускать.</p></details>
+</div>
+
+<footer>kitsune.Hub © 2026 · сделано с любовью и шаурмой 🦊</footer>
+</div>
+
+<div class="modal" id="donModal" onclick="if(event.target===this)closeDonate()">
+  <div class="box">
+    <h3>Выбери порцию 🥙</h3>
+    <button class="dl-choice" onclick="goDonate()"><b>Одна шаурма</b> — 150 ₽</button>
+    <button class="dl-choice" onclick="goDonate()"><b>Две шаурмы</b> — 300 ₽</button>
+    <button class="dl-choice" onclick="goDonate()"><b>Весь фастфуд</b> — 1000 ₽</button>
+    <button class="btn btn2" style="width:100%;margin-top:8px" onclick="closeDonate()">Закрыть</button>
   </div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
-var ADMIN_PASS = "kitsune"; // поменяй пароль на свой
-var PAGES=["home","projects","about","contacts"];
-var isAdmin=sessionStorage.getItem("k_admin")==="1";
-var projects=JSON.parse(localStorage.getItem("k_projects")||"[]");
-var tapN=0,tapT=0;
+var START = new Date(2026, 11, 14);
+var DONATE_URL = "https://t.tb.ru/pm_short/5ZAneu9FSgK";
 
-function $(id){return document.getElementById(id)}
-function switchPage(p){
-  PAGES.forEach(function(x){$("page-"+x).classList.toggle("active",x===p)});
-  document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("active",a.dataset.page===p)});
+function st(key, def) {
+  try { var v = localStorage.getItem(key); return v === null ? def : parseInt(v, 10); }
+  catch (e) { return def; }
 }
-document.querySelectorAll("nav a").forEach(function(a){
-  a.addEventListener("click",function(){switchPage(a.dataset.page)});
-});
+function stSet(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
 
-// просмотры и лайки
-var v=(+localStorage.getItem("k_views")||0)+1;
-localStorage.setItem("k_views",v);
-$("views").textContent="👁 "+v+" просмотров";
-var likes=+localStorage.getItem("k_likes")||0;
-var liked=localStorage.getItem("k_liked")==="1";
-function updLikes(){
-  $("likeBtn").textContent=liked?"❤ Тебе нравится":"❤ Нравится";
-  $("likeCount").textContent=likes+" лайков";
+function toast(t) {
+  var el = document.getElementById("toast");
+  el.textContent = t;
+  el.style.display = "block";
+  setTimeout(function () { el.style.display = "none"; }, 1800);
 }
-$("likeBtn").addEventListener("click",function(){
-  liked=!liked;likes+=liked?1:-1;
-  localStorage.setItem("k_likes",likes);
-  localStorage.setItem("k_liked",liked?"1":"0");
-  updLikes();
-});
-updLikes();
 
-// ник
-$("copyNick").addEventListener("click",function(){
-  var t=$("nick").textContent;
-  if(navigator.clipboard){navigator.clipboard.writeText(t)}
-  else{var i=document.createElement("textarea");i.value=t;document.body.appendChild(i);i.select();document.execCommand("copy");i.remove()}
-  $("copyNick").textContent="Скопировано!";
-  setTimeout(function(){$("copyNick").textContent="Скопировать ник"},1500);
-});
+function initStats() {
+  var days = Math.floor((Date.now() - START.getTime()) / 86400000);
+  if (days < 0) days = 0;
+  document.getElementById("stDays").textContent = days;
+  var views = st("k_views", 0) + 1;
+  stSet("k_views", views);
+  document.getElementById("stViews").textContent = views;
+  document.getElementById("stLikes").textContent = st("k_likes", 0);
+}
+function like() {
+  var l = st("k_likes", 0) + 1;
+  stSet("k_likes", l);
+  document.getElementById("stLikes").textContent = l;
+  toast("Спасибо за лайк!");
+}
 
-// секретный вход: 5 тапов по логотипу
-$("logo").addEventListener("click",function(){
-  var now=Date.now();
-  if(now-tapT>2000)tapN=0;
-  tapT=now;tapN++;
-  if(tapN>=5){
-    tapN=0;
-    if(isAdmin){$("adminOv").classList.add("show");refreshStats()}
-    else{
-      var p=prompt("Вход только для админа. Введи пароль:");
-      if(p===ADMIN_PASS){isAdmin=true;sessionStorage.setItem("k_admin","1");$("addBtn").hidden=false;openAdmin()}
-      else if(p!==null){alert("Неверный пароль")}
-    }
+function openDonate() { document.getElementById("donModal").style.display = "flex"; }
+function closeDonate() { document.getElementById("donModal").style.display = "none"; }
+function goDonate() { closeDonate(); window.open(DONATE_URL, "_blank"); }
+
+function toggleScript() {
+  var b = document.getElementById("scriptBox");
+  var open = b.style.display === "block";
+  b.style.display = open ? "none" : "block";
+}
+
+function copyText(txt) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).catch(function () { fallbackCopy(txt); });
+  } else { fallbackCopy(txt); }
+}
+function fallbackCopy(txt) {
+  var ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function copyScript() {
+  copyText(document.getElementById("scriptBox").textContent);
+  toast("Скрипт скопирован!");
+}
+
+function getComs() { try { return JSON.parse(localStorage.getItem("k_coms") || "[]"); } catch (e) { return []; } }
+function saveComs(c) { try { localStorage.setItem("k_coms", JSON.stringify(c)); } catch (e) {} }
+var isAdmin = false;
+
+function renderComs() {
+  var box = document.getElementById("coms");
+  var coms = getComs();
+  box.innerHTML = "";
+  for (var i = coms.length - 1; i >= 0; i--) {
+    var d = document.createElement("div");
+    d.className = "com";
+    var del = isAdmin ? '<button onclick="delCom(' + i + ')">удалить</button>' : "";
+    d.innerHTML = del + '<span class="who"></span> <span class="when"></span><br>';
+    d.querySelector(".who").textContent = coms[i].n;
+    d.querySelector(".when").textContent = coms[i].t;
+    d.appendChild(document.createTextNode(coms[i].m));
+    box.appendChild(d);
   }
-});
-function openAdmin(){$("adminOv").classList.add("show");refreshStats()}
-$("closeAdmin").addEventListener("click",function(){$("adminOv").classList.remove("show")});
-$("logout").addEventListener("click",function(){
-  isAdmin=false;sessionStorage.removeItem("k_admin");$("addBtn").hidden=true;
-  $("adminOv").classList.remove("show");
-});
-$("addBtn").addEventListener("click",openAdmin);
-function refreshStats(){
-  $("stViews").textContent=localStorage.getItem("k_views")||"0";
-  $("stLikes").textContent=localStorage.getItem("k_likes")||"0";
 }
-$("resetStats").addEventListener("click",function(){
-  localStorage.setItem("k_views","0");localStorage.setItem("k_likes","0");
-  $("views").textContent="👁 0 просмотров";refreshStats();
-  updLikes();
-});
-
-// тип проекта
-$("pType").addEventListener("change",function(){
-  $("fLink").hidden=this.value!=="link";
-  $("fFile").hidden=this.value!=="file";
-  $("fCode").hidden=this.value!=="code";
-});
-
-$("addProj").addEventListener("click",function(){
-  var type=$("pType").value;
-  var name=$("pName").value.trim();
-  if(!name){alert("Впиши название");return}
-  var pr={name:name,desc:$("pDesc").value.trim(),type:type};
-  if(type==="link"){
-    pr.url=$("pUrl").value.trim();
-    if(!pr.url){alert("Впиши ссылку");return}
-  }else if(type==="code"){
-    pr.code=$("pCode").value;
-    if(!pr.code.trim()){alert("Вставь код");return}
-  }else{
-    var f=$("pFile").files[0];
-    if(!f){alert("Выбери файл");return}
-    if(f.size>3*1024*1024){alert("Файл больше 3 МБ");return}
-    pr.fname=f.name;
-    var r=new FileReader();
-    r.onload=function(){pr.data=r.result;projects.push(pr);save();$("adminOv").classList.remove("show")};
-    r.readAsDataURL(f);
-    return;
+function addCom() {
+  var n = document.getElementById("nick").value.trim() || "аноним";
+  var m = document.getElementById("msg").value.trim();
+  if (!m) { toast("Напиши что-нибудь!"); return; }
+  var c = getComs();
+  c.push({ n: n, m: m, t: new Date().toLocaleString("ru-RU") });
+  saveComs(c);
+  document.getElementById("msg").value = "";
+  renderComs();
+  toast("Отправлено!");
+}
+function delCom(i) {
+  var c = getComs();
+  c.splice(i, 1);
+  saveComs(c);
+  renderComs();
+}
+function adminLogin() {
+  var p = prompt("Пароль админа:");
+  if (p === "kitsune") {
+    isAdmin = true;
+    renderComs();
+    toast("Режим админа включён");
   }
-  projects.push(pr);save();
-  $("pName").value="";$("pDesc").value="";$("pUrl").value="";$("pCode").value="";
-  $("adminOv").classList.remove("show");
-});
-
-function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
-function save(){localStorage.setItem("k_projects",JSON.stringify(projects));render()}
-function render(){
-  var g=$("projGrid");g.innerHTML="";
-  $("emptyMsg").style.display=projects.length?"none":"block";
-  projects.forEach(function(pr,i){
-    var c=document.createElement("div");c.className="card";
-    var h="<h3>"+esc(pr.name)+"</h3>";
-    if(pr.desc)h+="<div class='meta'>"+esc(pr.desc)+"</div>";
-    h+="<div class='meta'>Тип: "+(pr.type==="link"?"ссылка":pr.type==="file"?"файл":"код")+"</div><div class='row'>";
-    if(pr.type==="link")h+="<a class='b-pri' href='"+esc(pr.url)+"' target='_blank'>Открыть</a>";
-    if(pr.type==="file")h+="<a class='b-pri' href='"+pr.data+"' download='"+esc(pr.fname)+"'>Скачать файл</a>";
-    if(pr.type==="code")h+="<button class='b-pri' onclick='openCode("+i+")'>Открыть код</button>";
-    if(isAdmin)h+="<button class='b-del' onclick='delProj("+i+")'>Удалить</button>";
-    h+="</div>";
-    c.innerHTML=h;g.appendChild(c);
-  });
-  if(isAdmin)$("addBtn").hidden=false;
 }
-function delProj(i){if(confirm("Удалить проект «"+projects[i].name+"»?")){projects.splice(i,1);save()}}
-window.openCode=function(i){
-  var pr=projects[i];
-  $("codeTitle").textContent=pr.name;
-  $("codeView").textContent=pr.code;
-  window.curCode=pr.code;window.curName=pr.name;
-  $("codeOv").classList.add("show");
-};
-$("closeCode").addEventListener("click",function(){$("codeOv").classList.remove("show")});
-$("copyCode").addEventListener("click",function(){
-  var t=window.curCode||"";
-  if(navigator.clipboard){navigator.clipboard.writeText(t)}
-  else{var i2=document.createElement("textarea");i2.value=t;document.body.appendChild(i2);i2.select();document.execCommand("copy");i2.remove()}
-  $("copyCode").textContent="Скопировано!";
-  setTimeout(function(){$("copyCode").textContent="Скопировать"},1500);
-});
-$("dlCode").addEventListener("click",function(){
-  var b=new Blob([window.curCode||""],{type:"text/plain"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(b);a.download=(window.curName||"script")+".lua";a.click();
-});
 
-// настоящий счётчик для хостинга: когда выложишь сайт, раскомментируй строку ниже
-// и замени URL на адрес своего сайта, например https://mopso200999.github.io
-// document.write('<img style="display:none" src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=ТВОЙ_АДРЕС_САЙТА">');
-
-render();
+initStats();
+renderComs();
 </script>
 </body>
 </html>
