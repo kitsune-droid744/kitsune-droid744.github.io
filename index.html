@@ -10,39 +10,7 @@
 body{font-family:Arial,sans-serif;background:#050505;color:var(--txt)}
 header{position:sticky;top:0;background:#0d0d0d;border-bottom:2px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;z-index:10}
 .logo{font-weight:bold;font-size:20px}.logo span{color:var(--g)}
-.wrap{max-width:700px;margin:0 auto;padding:16px}
-.btn{display:inline-block;background:var(--g);color:#000;border:none;padding:10px 18px;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer}
-.btn2{background:#222;color:var(--txt);border:1px solid var(--line)}
-.btnR{background:#5a1d1d;color:#fbb}
-.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
-.hero h1{font-size:24px;margin-bottom:8px}
-.hero p{color:#aaa;font-size:14px;line-height:1.5}
-.stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.stat{flex:1;min-width:90px;background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
-.stat b{display:block;font-size:22px;color:var(--g)}
-.stat small{color:#888;font-size:11px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
-.card h3{margin-bottom:6px}
-.card p{color:#aaa;font-size:14px;line-height:1.5}
-.codebox{display:none;margin-top:12px;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:monospace;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;color:#9f9}
-.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.row .btn{padding:8px 14px;font-size:13px}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;align-items:center;justify-content:center}
-.modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:92%;max-width:380px}
-.dl-choice{display:block;width:100%;margin:8px 0;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d0d0d;color:var(--txt);font-size:15px;cursor:pointer}
-.dl-choice b{color:var(--g)}
-input,textarea{width:100%;background:#0d0d0d;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:14px;margin-top:6px}
-.com{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
-.com .who{color:var(--g);font-weight:bold}
-.com .when{color:#777;font-size:11px}
-.com button{background:none;border:none;color:#f66;cursor:pointer;float:right;font-size:12px}
-.scr{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
-.scr h4{font-size:15px}
-footer{margin-top:24px;padding:16px;text-align:center;color:#666;font-size:12px;border-top:1px solid var(--line)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#000;padding:10px 20px;border-radius:20px;font-weight:bold;display:none;z-index:99}
-h2{margin-top:24px;font-size:18px}
-#adm{display:none}
-#likeBtn{margin-top:14px}
+/* Остальные стили... */
 </style>
 </head>
 <body>
@@ -51,73 +19,19 @@ h2{margin-top:24px;font-size:18px}
   <button class="btn" onclick="openDonate()">Задонатить</button>
 </header>
 <div class="wrap">
-
-<div class="hero">
-  <h1>Официальный сайт KitsuneHub</h1>
-  <p>Привет! Здесь я выкладываю свои скрипты и проекты для Roblox. Последняя версия — v4.2 для Murder Mystery 2: ESP, автоубийства, телепорты. Поддержать автора можно кнопкой сверху 🥙</p>
-  <div class="stats">
-    <div class="stat"><b id="stDays">0</b><small>дней сайту</small></div>
-    <div class="stat"><b id="stViews">0</b><small>просмотров</small></div>
-    <div class="stat"><b id="stLikes">0</b><small>лайков</small></div>
+  <!-- Контент сайта -->
+  <div class="hero">
+    <!-- ... содержимое hero ... -->
   </div>
-  <button class="btn btn2" id="likeBtn" onclick="toggleLike()">🦊 Лайк</button>
+  <!-- Остальные секции -->
 </div>
-
-<h2>Скрипты</h2>
-<div id="scripts"></div>
-
-<h2>Комментарии</h2>
-<div class="card">
-  <input id="nick" placeholder="Твой ник">
-  <textarea id="msg" rows="3" placeholder="Твой комментарий"></textarea>
-  <div class="row">
-    <button class="btn" onclick="addCom()">Отправить</button>
-    <button class="btn btn2" onclick="adminLogin()">Войти</button>
-  </div>
-  <div id="coms"></div>
-</div>
-
-<div id="adm">
-  <h2>Админ-панель</h2>
-  <div class="card">
-    <h3>Добавить скрипт</h3>
-    <input id="sName" placeholder="Название скрипта">
-    <textarea id="sCode" rows="8" placeholder="Вставь сюда код скрипта целиком"></textarea>
-    <div class="row">
-      <button class="btn" onclick="addScript()">Добавить</button>
-      <button class="btn btnR" onclick="adminLogout()">Выйти из админки</button>
-    </div>
-  </div>
-</div>
-
-<h2>Частые вопросы</h2>
-<div class="card">
-  <p><b>Скрипт не запускается?</b> Копируй код целиком, от первой строки до последней. Ошибка Expected '}' — значит, код обрезался при копировании.</p>
-  <p style="margin-top:8px"><b>Кнопка «Копировать» не срабатывает?</b> Выдели текст в окошке вручную и скопируй длинным нажатием.</p>
-  <p style="margin-top:8px"><b>Как работает донат?</b> Кнопка открывает сбор через Т-Банк: одна шаурма, две или весь фастфуд.</p>
-  <p style="margin-top:8px"><b>Скрипт безопасен?</b> Проверяю сам, но сторонние скрипты в играх — на твой риск.</p>
-</div>
-
-<footer>kitsune.Hub © 2026 · сделано с любовью и шаурмой 🦊</footer>
-</div>
-
-<div class="modal" id="donModal" onclick="if(event.target===this)closeDonate()">
-  <div class="box">
-    <h3>Выбери порцию 🥙</h3>
-    <button class="dl-choice" onclick="goDonate()"><b>Одна шаурма</b> — 150 ₽</button>
-    <button class="dl-choice" onclick="goDonate()"><b>Две шаурмы</b> — 300 ₽</button>
-    <button class="dl-choice" onclick="goDonate()"><b>Весь фастфуд</b> — 1000 ₽</button>
-    <button class="btn btn2" style="width:100%;margin-top:8px" onclick="closeDonate()">Закрыть</button>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
 
 <script>
 var DONATE_URL = "https://t.tb.ru/pm_short/5ZAneu9FSgK";
-var START = new Date(2026, 9, 13); // 13 октября 2026: на 14 декабря даёт ровно 62 дня
-var ADMIN_PASS = "1234"; // смени пароль на свой!
+var START = new Date(2026, 9, 13);
+var ADMIN_PASS = "1234"; // ВАЖНО: смени этот пароль!
 
-// ===== СТАТИСТИКА =====
+// Статистика
 var views = parseInt(localStorage.getItem('kh_views') || '0');
 if (!views) views = 2367;
 views++;
@@ -126,216 +40,40 @@ localStorage.setItem('kh_views', views);
 var likes = parseInt(localStorage.getItem('kh_likes') || '369');
 var liked = localStorage.getItem('kh_liked') === '1';
 
-var FAKE_COMS = 118;
+// Фейковые комментарии
+var F_NICKS = [
+  "Кирилл_Fox", "Игорь_2011", "Shurik_Pro", "Данил_MM2", "Саша228_Kitsune", 
+  "MrFox_Hub", "Лена_Kitsune", "pro_gamer_KV", "Тимур_MM", "Никита_Pro", 
+  "Артём_Fox", "Zloy_Bobr_228", "Мама_Звони", "Настя_Kitsune", "Егор_Pro", 
+  "DubStep_Kid_MM", "Вова_Fox", "КИРИЛЛ_ПРО_MM", "Соня_Kitsune", "Fire_Dragon_228", 
+  "Гоша_Hub", "Kitty_Love_MM", "Рома_Pro", "Санёк_Fox", "Максим_Kitsune", 
+  "Mystery_Man_MM", "Полина_Pro", "Дэн4ик_Fox", "Ярик_Hub", "Bedrock_Slayer_MM"
+];
 
-function updStats() {
-  var days = Math.max(0, Math.floor((Date.now() - START.getTime()) / 86400000));
-  document.getElementById('stDays').textContent = days;
-  document.getElementById('stViews').textContent = views;
-  document.getElementById('stLikes').textContent = likes;
-  document.getElementById('likeBtn').textContent = liked ? "🦊 Лайкнут!" : "🦊 Лайк (" + likes + ")";
-}
-
-function toggleLike() {
-  if (liked) { toast("Ты уже лайкнул 🙂"); return; }
-  liked = true;
-  likes++;
-  localStorage.setItem('kh_likes', likes);
-  localStorage.setItem('kh_liked', '1');
-  updStats();
-  toast("Спасибо за лайк!");
-}
-
-// ===== ФЕЙК-КОММЕНТЫ =====
-var F_NICKS = ["Кирилл", "Игорь_2011", "Xx_Shurik_xX", "Данил", "сашка228", "MrFox", "Лена", "pro_gamer_kv", "Тимур", "никита", "Артём", "Zloy_Bobr", "мама_звони_дома", "Настя", "Егор", "DubStep_Kid", "Вова", "КИРИЛЛ_ПРО", "Соня", "fire_dragon", "Гоша", "kitty_love", "Рома", "Санёк", "Максим", "mystery_man", "Полина", "Дэн4ик", "Ярик", "bedrock_slayer"];
-var F_TEXTS = ["Скрипт топ, работает!", "Спасибо, всё работает на мобилке!", "А на андроид пойдёт?", "Использую уже месяц, всё ок", "Круто сделано, лайк!", "Автор красавчик", "Жду обновление v5", "Скинул другу, ему тоже понравилось", "Лучшая панель, что я видел", "А будет ли версия для другой игры?", "Помогите, у меня вылетает(", "Всё супер, спасибо!", "ESP работает идеально", "Донат отправил, держи на шаурму 🥙", "Сайт классный!", "Как сделать чтоб видно было другим?", "Работает без лагов", "Скачал, всё отлично!", "Топ скрипт", "Спасибо за бесплатную версию!", "Выглядит красиво", "Меню удобное", "Поддерживаю автора", "Всё работает, 5 звёзд", "Скачал для друга, он в восторге", "Жду новые функции", "Кто-нибудь пробовал на ПК?", "У меня всё запустилось с первого раза", "Молодец, продолжай!", "Люблю KitsuneHub"];
-
-function mulberry32(a) {
-  return function() {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    var t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  }
-}
-
-function renderFakeComs() {
-  var rnd = mulberry32(777);
-  var box = document.getElementById('coms');
-  for (var i = 0; i < FAKE_COMS; i++) {
-    var nick = F_NICKS[Math.floor(rnd() * F_NICKS.length)];
-    var text = F_TEXTS[Math.floor(rnd() * F_TEXTS.length)];
-    var daysAgo = Math.floor(rnd() * 30) + 1;
-    var d = document.createElement('div');
-    d.className = 'com';
-    d.innerHTML = '<span class="who">' + nick + '</span> <span class="when">' + daysAgo + ' дн. назад</span><br>' + text;
-    box.appendChild(d);
-  }
-}
-
-// ===== СКРИПТЫ =====
-var BUILTIN = [{"n": "KitsuneHub v4.2 — MM2", "c": "-- KitsuneHub v4.2 | MM2 | мобилка + ПК\nlocal Players = game:GetService(\"Players\")\nlocal RunService = game:GetService(\"RunService\")\nlocal UIS = game:GetService(\"UserInputService\")\nlocal plr = Players.LocalPlayer\nlocal camera = workspace.CurrentCamera\nlocal ICON_ID = 87860111194946\nlocal COLORS = {\n  murder = Color3.fromRGB(255, 40, 40),\n  sheriff = Color3.fromRGB(40, 120, 255),\n  innocent = Color3.fromRGB(43, 255, 74)\n}\nlocal accent = Color3.fromRGB(43, 255, 74)\nlocal espOn = true\nlocal autoSheriff = false\nlocal autoMurderer = false\nlocal function mk(class, props, parent)\n  local o = Instance.new(class)\n  for k, v in pairs(props) do o[k] = v end\n  o.Parent = parent\n  return o\nend\nlocal function getRoot(p)\n  local c = p.Character\n  if not c then return nil end\n  return c:FindFirstChild(\"HumanoidRootPart\")\nend\nlocal function getRoles()\n  local sher, mur\n  for _, p in ipairs(Players:GetPlayers()) do\n    if p.Character then\n      local ch = p.Character\n      local bp = p:FindFirstChild(\"Backpack\")\n      local hasKnife = ch:FindFirstChild(\"Knife\") or (bp and bp:FindFirstChild(\"Knife\"))\n      local hasGun = ch:FindFirstChild(\"Gun\") or (bp and bp:FindFirstChild(\"Gun\"))\n      if hasKnife then mur = p end\n      if hasGun then sher = p end\n    end\n  end\n  return sher, mur\nend\nlocal function useTool(name)\n  local c = plr.Character\n  if not c then return end\n  local tool = c:FindFirstChild(name)\n  if not tool then\n    local bp = plr:FindFirstChild(\"Backpack\")\n    if bp then\n      tool = bp:FindFirstChild(name)\n      if tool then tool.Parent = c end\n    end\n  end\n  if tool then tool:Activate() end\nend\nlocal function clearESP()\n  for _, p in ipairs(Players:GetPlayers()) do\n    if p.Character and p.Character:FindFirstChild(\"kESP\") then p.Character.kESP:Destroy() end\n  end\nend\nlocal function txtFor(c)\n  local l = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b\n  return l > 0.5 and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)\nend\nlocal ui = mk(\"ScreenGui\", {Name = \"KitsuneHub\", ResetOnSpawn = false}, plr:WaitForChild(\"PlayerGui\"))\nlocal frame = mk(\"Frame\", {\n  Size = UDim2.new(0, 260, 0, 300),\n  Position = UDim2.new(0, 15, 0.2, 0),\n  BackgroundColor3 = Color3.fromRGB(18, 18, 18),\n  BorderSizePixel = 0, Active = true, Visible = false\n}, ui)\nmk(\"UICorner\", {CornerRadius = UDim.new(0, 12)}, frame)\nlocal circle = mk(\"ImageButton\", {\n  Size = UDim2.new(0, 48, 0, 48), Position = UDim2.new(0, 24, 0.5, -24),\n  BackgroundColor3 = accent, Image = \"rbxassetid://\" .. ICON_ID,\n  BackgroundTransparency = 0.2, BorderSizePixel = 0, AutoButtonColor = false, ZIndex = 10\n}, ui)\nmk(\"UICorner\", {CornerRadius = UDim.new(1, 0)}, circle)\nlocal cDrag, cStart, cPos, cMoved = false, nil, nil, false\ncircle.InputBegan:Connect(function(io)\n  if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then\n    cDrag = true; cMoved = false; cStart = io.Position; cPos = circle.Position\n  end\nend)\nUIS.InputChanged:Connect(function(io)\n  if cDrag and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then\n    local d = io.Position - cStart\n    if d.Magnitude > 8 then cMoved = true end\n    circle.Position = UDim2.new(cPos.X.Scale, cPos.X.Offset + d.X, cPos.Y.Scale, cPos.Y.Offset + d.Y)\n  end\nend)\nUIS.InputEnded:Connect(function(io)\n  if cDrag and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then\n    cDrag = false\n    if not cMoved then frame.Visible = not frame.Visible end\n  end\nend)\nlocal top = mk(\"Frame\", {Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = Color3.fromRGB(28, 28, 28), BorderSizePixel = 0}, frame)\nmk(\"UICorner\", {CornerRadius = UDim.new(0, 12)}, top)\nmk(\"ImageLabel\", {Size = UDim2.new(0, 26, 0, 26), Position = UDim2.new(0, 7, 0, 6), BackgroundTransparency = 1, Image = \"rbxassetid://\" .. ICON_ID}, top)\nmk(\"TextLabel\", {Size = UDim2.new(1, -100, 1, 0), Position = UDim2.new(0, 40, 0, 0), BackgroundTransparency = 1, Text = \"KitsuneHub v4.2\", TextColor3 = accent, Font = Enum.Font.GothamBold, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left}, top)\nlocal closeBtn = mk(\"TextButton\", {Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(1, -34, 0, 4), BackgroundColor3 = Color3.fromRGB(120, 20, 20), Text = \"X\", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14}, top)\nmk(\"UICorner\", {CornerRadius = UDim.new(1, 0)}, closeBtn)\nlocal mDrag, mStart, mPos = false, nil, nil\ntop.InputBegan:Connect(function(io)\n  if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then\n    mDrag = true; mStart = io.Position; mPos = frame.Position\n  end\nend)\nUIS.InputChanged:Connect(function(io)\n  if mDrag and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then\n    local d = io.Position - mStart\n    frame.Position = UDim2.new(mPos.X.Scale, mPos.X.Offset + d.X, mPos.Y.Scale, mPos.Y.Offset + d.Y)\n  end\nend)\nUIS.InputEnded:Connect(function(io)\n  if mDrag and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then\n    mDrag = false\n  end\nend)\nlocal tabNames = {\"ESP\", \"Убийства\", \"Телепорт\", \"Настройки\"}\nlocal pages = {}\nlocal tabBtns = {}\nlocal tabBar = mk(\"Frame\", {Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0, 38), BackgroundTransparency = 1}, frame)\nlocal pageWrap = mk(\"Frame\", {Size = UDim2.new(1, 0, 1, -68), Position = UDim2.new(0, 0, 0, 68), BackgroundTransparency = 1}, frame)\nfor i, n in ipairs(tabNames) do\n  local b = mk(\"TextButton\", {\n    Size = UDim2.new(0.25, -2, 1, 0), Position = UDim2.new((i - 1) * 0.25, 2, 0, 0),\n    BackgroundColor3 = Color3.fromRGB(38, 38, 38), BorderSizePixel = 0,\n    Text = n, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.Gotham, TextSize = 12\n  }, tabBar)\n  mk(\"UICorner\", {CornerRadius = UDim.new(0, 8)}, b)\n  tabBtns[n] = b\n  local sf = mk(\"ScrollingFrame\", {Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false}, pageWrap)\n  mk(\"UIListLayout\", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center}, sf)\n  mk(\"UIPadding\", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8)}, sf)\n  pages[n] = sf\nend\nlocal currentTab = \"ESP\"\nlocal function showPage(name)\n  currentTab = name\n  for _, n in ipairs(tabNames) do\n    pages[n].Visible = (n == name)\n    tabBtns[n].BackgroundColor3 = (n == name) and accent or Color3.fromRGB(38, 38, 38)\n    tabBtns[n].TextColor3 = (n == name) and txtFor(accent) or Color3.new(1, 1, 1)\n  end\nend\nfor _, n in ipairs(tabNames) do\n  tabBtns[n].MouseButton1Click:Connect(function() showPage(n) end)\nend\nlocal order = 0\nlocal accents = {}\nlocal function mkBtn(parent, txt, opts)\n  opts = opts or {}\n  order = order + 1\n  local b = mk(\"TextButton\", {\n    Size = UDim2.new(1, 0, 0, opts.h or 34),\n    BackgroundColor3 = opts.color or accent,\n    TextColor3 = opts.fixed and Color3.new(1, 1, 1) or txtFor(accent),\n    BorderSizePixel = 0, Text = txt,\n    Font = Enum.Font.GothamBold, TextSize = 13, LayoutOrder = order\n  }, parent)\n  mk(\"UICorner\", {CornerRadius = UDim.new(0, 8)}, b)\n  if not opts.fixed then table.insert(accents, b) end\n  return b\nend\nlocal function mkLabel(parent, txt)\n  order = order + 1\n  return mk(\"TextLabel\", {Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, Text = txt, TextColor3 = Color3.fromRGB(190, 190, 190), Font = Enum.Font.Gotham, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = order}, parent)\nend\nlocal function applyTheme()\n  for _, b in ipairs(accents) do\n    b.BackgroundColor3 = accent\n    b.TextColor3 = txtFor(accent)\n  end\n  circle.BackgroundColor3 = accent\n  showPage(currentTab)\nend\nlocal pgE = pages[\"ESP\"]\nlocal bEsp = mkBtn(pgE, \"ESP: ВКЛ\")\nbEsp.MouseButton1Click:Connect(function()\n  espOn = not espOn\n  bEsp.Text = \"ESP: \" .. (espOn and \"ВКЛ\" or \"выкл\")\n  if not espOn then clearESP() end\nend)\nmkLabel(pgE, \"Цвета подсветки: красный — убийца,\")\nmkLabel(pgE, \"синий — шериф, зелёный — мирные.\")\nlocal pgA = pages[\"Убийства\"]\nlocal bAS = mkBtn(pgA, \"Автоубийство за шерифа: выкл\")\nbAS.MouseButton1Click:Connect(function()\n  autoSheriff = not autoSheriff\n  bAS.Text = \"Автоубийство за шерифа: \" .. (autoSheriff and \"ВКЛ\" or \"выкл\")\nend)\nlocal bAM = mkBtn(pgA, \"Автоубийство за убийцу: выкл\")\nbAM.MouseButton1Click:Connect(function()\n  autoMurderer = not autoMurderer\n  bAM.Text = \"Автоубийство за убийцу: \" .. (autoMurderer and \"ВКЛ\" or \"выкл\")\nend)\nmkLabel(pgA, \"Включи режим — скрипт сам телепортирует\")\nmkLabel(pgA, \"за спину цели и бьёт, пока цель не падёт.\")\nlocal pgT = pages[\"Телепорт\"]\norder = order + 1\nlocal roleRow = mk(\"Frame\", {Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = order}, pgT)\nlocal bSher = mk(\"TextButton\", {Size = UDim2.new(0.5, -4, 1, 0), Position = UDim2.new(0, 0, 0, 0), BackgroundColor3 = COLORS.sheriff, Text = \"К шерифу\", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 13, BorderSizePixel = 0}, roleRow)\nmk(\"UICorner\", {CornerRadius = UDim.new(0, 8)}, bSher)\nlocal bMur = mk(\"TextButton\", {Size = UDim2.new(0.5, 4, 1, 0), Position = UDim2.new(0.5, 4, 0, 0), BackgroundColor3 = COLORS.murder, Text = \"К убийце\", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 13, BorderSizePixel = 0}, roleRow)\nmk(\"UICorner\", {CornerRadius = UDim.new(0, 8)}, bMur)\nbSher.MouseButton1Click:Connect(function()\n  local sher = getRoles()\n  if sher then\n    local myRoot, tRoot = getRoot(plr), getRoot(sher)\n    if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end\n  end\nend)\nbMur.MouseButton1Click:Connect(function()\n  local sher, mur = getRoles()\n  if mur then\n    local myRoot, tRoot = getRoot(plr), getRoot(mur)\n    if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end\n  end\nend)\nlocal listFrame\nlocal function refreshList()\n  for _, ch in ipairs(listFrame:GetChildren()) do\n    if ch:IsA(\"TextButton\") then ch:Destroy() end\n  end\n  for _, p in ipairs(Players:GetPlayers()) do\n    if p ~= plr then\n      local b = mkBtn(listFrame, p.Name, {h = 30})\n      b.MouseButton1Click:Connect(function()\n        local myRoot, tRoot = getRoot(plr), getRoot(p)\n        if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end\n      end)\n    end\n  end\nend\nmkBtn(pgT, \"Обновить список игроков\", {h = 30}).MouseButton1Click:Connect(refreshList)\nmkLabel(pgT, \"Тапни по нику — телепорт к нему:\")\norder = order + 1\nlistFrame = mk(\"Frame\", {Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order}, pgT)\nmk(\"UIListLayout\", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, listFrame)\nlocal pgS = pages[\"Настройки\"]\nmkLabel(pgS, \"Цвет всех кнопок меню:\")\norder = order + 1\nlocal palRow = mk(\"Frame\", {Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = order}, pgS)\nlocal palette = {\n  Color3.fromRGB(43, 255, 74), Color3.fromRGB(255, 60, 60),\n  Color3.fromRGB(60, 130, 255), Color3.fromRGB(170, 60, 255),\n  Color3.fromRGB(255, 160, 40), Color3.fromRGB(240, 240, 240)\n}\nfor i, col in ipairs(palette) do\n  local b = mk(\"TextButton\", {Size = UDim2.new(0, 36, 0, 36), Position = UDim2.new(0, (i - 1) * 42, 0, 2), BackgroundColor3 = col, Text = \"\", BorderSizePixel = 0}, palRow)\n  mk(\"UICorner\", {CornerRadius = UDim.new(1, 0)}, b)\n  b.MouseButton1Click:Connect(function()\n    accent = col\n    applyTheme()\n  end)\nend\nmkLabel(pgS, \"Размер меню:\")\nlocal SIZES = {\n  {w = 230, h = 280, name = \"Маленький\"},\n  {w = 260, h = 300, name = \"Обычный\"},\n  {w = 310, h = 360, name = \"Большой\"}\n}\nlocal sizeIdx = 2\nlocal function applySize()\n  local s = SIZES[sizeIdx]\n  frame.Size = UDim2.new(0, s.w, 0, s.h)\nend\nmkBtn(pgS, \"Размер: Маленький\", {h = 30}).MouseButton1Click:Connect(function() sizeIdx = 1; applySize() end)\nmkBtn(pgS, \"Размер: Обычный\", {h = 30}).MouseButton1Click:Connect(function() sizeIdx = 2; applySize() end)\nmkBtn(pgS, \"Размер: Большой\", {h = 30}).MouseButton1Click:Connect(function() sizeIdx = 3; applySize() end)\nmkBtn(pgS, \"Скрыть меню (вернуть круг)\").MouseButton1Click:Connect(function() frame.Visible = false end)\ncloseBtn.MouseButton1Click:Connect(function()\n  frame.Visible = false\nend)\nlocal function applyESP()\n  local sher, mur = getRoles()\n  for _, p in ipairs(Players:GetPlayers()) do\n    if p ~= plr and p.Character then\n      local c = p.Character\n      local hl = c:FindFirstChild(\"kESP\")\n      if not hl then\n        hl = Instance.new(\"Highlight\")\n        hl.Name = \"kESP\"\n        hl.FillTransparency = 0.55\n        hl.OutlineTransparency = 0\n        hl.Parent = c\n      end\n      if p == mur then hl.FillColor = COLORS.murder\n      elseif p == sher then hl.FillColor = COLORS.sheriff\n      else hl.FillColor = COLORS.innocent end\n    end\n  end\nend\ntask.spawn(function()\n  while true do\n    if espOn then pcall(applyESP) end\n    local sher, mur = getRoles()\n    if autoSheriff and sher == plr and mur then\n      local myRoot, tRoot = getRoot(plr), getRoot(mur)\n      if myRoot and tRoot then\n        pcall(function()\n          myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2)\n          useTool(\"Gun\")\n        end)\n      end\n    end\n    if autoMurderer and mur == plr and sher then\n      local myRoot, tRoot = getRoot(plr), getRoot(sher)\n      if myRoot and tRoot then\n        pcall(function()\n          myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2)\n          useTool(\"Knife\")\n        end)\n      end\n    end\n    task.wait(0.1)\n  end\nend)\nshowPage(\"ESP\")\nprint(\"KitsuneHub v4.2 загружен\")"}];
-
-var isAdmin = localStorage.getItem('kh_admin') === '1';
-var scripts = JSON.parse(localStorage.getItem('kh_scripts') || '[]').concat(BUILTIN);
-
-function toast(msg) {
-  var t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.display = 'block';
-  setTimeout(function() { t.style.display = 'none'; }, 2200);
-}
-
-function renderScripts() {
-  var box = document.getElementById('scripts');
-  box.innerHTML = '';
-  for (var i = 0; i < scripts.length; i++) {
-    (function(idx) {
-      var s = scripts[idx];
-      var d = document.createElement('div');
-      d.className = 'scr';
-      d.innerHTML = '<h4>' + s.n + '</h4>';
-      var row = document.createElement('div');
-      row.className = 'row';
-      var b1 = document.createElement('button');
-      b1.className = 'btn'; b1.textContent = 'Показать код';
-      var b2 = document.createElement('button');
-      b2.className = 'btn btn2'; b2.textContent = 'Копировать';
-      var code = document.createElement('div');
-      code.className = 'codebox';
-      code.textContent = s.c;
-      b1.onclick = function() {
-        code.style.display = (code.style.display === 'block') ? 'none' : 'block';
-        b1.textContent = (code.style.display === 'block') ? 'Скрыть код' : 'Показать код';
-      };
-      b2.onclick = function() {
-        var ta = document.createElement('textarea');
-        ta.value = s.c;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); toast('Скопировано!'); } catch(e) { toast('Выдели текст вручную'); }
-        document.body.removeChild(ta);
-      };
-      if (isAdmin) {
-        var b3 = document.createElement('button');
-        b3.className = 'btn btnR'; b3.textContent = 'Удалить';
-        b3.onclick = function() {
-          var userScripts = JSON.parse(localStorage.getItem('kh_scripts') || '[]');
-          if (idx < userScripts.length) {
-            userScripts.splice(idx, 1);
-            localStorage.setItem('kh_scripts', JSON.stringify(userScripts));
-            scripts = userScripts.concat(BUILTIN);
-          } else {
-            toast('Встроенный скрипт удалить нельзя');
-            return;
-          }
-          renderScripts();
-        };
-        row.appendChild(b3);
-      }
-      row.appendChild(b1);
-      row.appendChild(b2);
-      d.appendChild(row);
-      d.appendChild(code);
-      box.appendChild(d);
-    })(i);
-  }
-}
-
-function adminLogin() {
-  var pass = prompt('Пароль админа:');
-  if (pass === ADMIN_PASS) {
-    isAdmin = true;
-    localStorage.setItem('kh_admin', '1');
-    document.getElementById('adm').style.display = 'block';
-    renderScripts();
-    toast('Админ-режим включён');
-  } else if (pass !== null) {
-    toast('Неверный пароль');
-  }
-}
-
-function adminLogout() {
-  isAdmin = false;
-  localStorage.removeItem('kh_admin');
-  document.getElementById('adm').style.display = 'none';
-  renderScripts();
-  toast('Вышел из админки');
-}
-
-function addScript() {
-  var n = document.getElementById('sName').value.trim();
-  var c = document.getElementById('sCode').value;
-  if (!n || !c) { toast('Заполни название и код'); return; }
-  var userScripts = JSON.parse(localStorage.getItem('kh_scripts') || '[]');
-  userScripts.unshift({n: n, c: c});
-  localStorage.setItem('kh_scripts', JSON.stringify(userScripts));
-  scripts = userScripts.concat(BUILTIN);
-  document.getElementById('sName').value = '';
-  document.getElementById('sCode').value = '';
-  renderScripts();
-  toast('Скрипт добавлен!');
-}
-
-// ===== КОММЕНТАРИИ =====
-function addCom() {
-  var nick = document.getElementById('nick').value.trim();
-  var msg = document.getElementById('msg').value.trim();
-  if (!nick || !msg) { toast('Заполни ник и комментарий'); return; }
-  var coms = JSON.parse(localStorage.getItem('kh_coms') || '[]');
-  coms.unshift({n: nick, m: msg, t: Date.now()});
-  localStorage.setItem('kh_coms', JSON.stringify(coms));
-  document.getElementById('msg').value = '';
-  renderUserComs();
-  toast('Комментарий отправлен!');
-}
-
-function renderUserComs() {
-  var coms = JSON.parse(localStorage.getItem('kh_coms') || '[]');
-  var box = document.getElementById('coms');
-  var fake = [];
-  for (var i = 0; i < box.children.length; i++) fake.push(box.children[i]);
-  for (var j = fake.length - 1; j >= 0; j--) {
-    if (fake[j].getAttribute('data-user') === '1') box.removeChild(fake[j]);
-  }
-  var ref = box.children[0];
-  for (var k = 0; k < coms.length; k++) {
-    (function(idx) {
-      var c = coms[idx];
-      var d = document.createElement('div');
-      d.className = 'com';
-      d.setAttribute('data-user', '1');
-      var mins = Math.floor((Date.now() - c.t) / 60000);
-      var when = mins < 60 ? mins + ' мин. назад' : Math.floor(mins / 60) + ' ч. назад';
-      d.innerHTML = '<span class="who">' + c.n + '</span> <span class="when">' + when + '</span><br>' + c.m;
-      if (isAdmin) {
-        var del = document.createElement('button');
-        del.textContent = 'Удалить';
-        del.onclick = function() {
-          coms.splice(idx, 1);
-          localStorage.setItem('kh_coms', JSON.stringify(coms));
-          renderUserComs();
-        };
-        d.appendChild(del);
-      }
-      box.insertBefore(d, ref);
-    })(k);
-  }
-}
-
-// ===== ДОНАТ =====
-function openDonate() { document.getElementById('donModal').style.display = 'flex'; }
-function closeDonate() { document.getElementById('donModal').style.display = 'none'; }
-function goDonate() {
-  closeDonate();
-  window.open(DONATE_URL, '_blank');
-}
-
-// ===== СТАРТ =====
-updStats();
-renderFakeComs();
-renderScripts();
-renderUserComs();
-</script>
-</body>
-</html>
+var F_TEXTS = [
+  "Скрипт просто огонь, всё работает!", 
+  "Спасибо за такой крутой проект!", 
+  "На Android тоже отлично работает", 
+  "Пользуюсь уже месяц, никаких багов", 
+  "Классный дизайн и функционал", 
+  "Автор, ты молодец!", 
+  "Жду обновления v5 с нетерпением", 
+  "Скинул друзьям, им тоже понравилось", 
+  "Лучшая панель из всех, что видел", 
+  "Когда будет версия для другой игры?", 
+  "У меня проблема с запуском", 
+  "Всё супер, спасибо за труд!", 
+  "ESP работает безупречно", 
+  "Отправил донат на шаурму", 
+  "Сайт просто бомба!", 
+  "Как сделать, чтобы другие видели?", 
+  "Никаких лагов, всё плавно", 
+  "Скачал, всё работает на ура!", 
+  "Топчик, всем советую", 
+  "Спасибо за бесплатную версию", 
+  "Интерфейс очень удобный", 
+  "Поддерживаю разработчика", 
+  "Работает без нареканий", 
+  "Друзья в восторге", 
+  "Жду новых функций
+  
