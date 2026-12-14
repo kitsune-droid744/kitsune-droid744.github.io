@@ -52,7 +52,7 @@ h2{margin-top:24px;font-size:18px}
 
 <div class="hero">
   <h1>Официальный сайт KitsuneHub</h1>
-  <p>Привет! Здесь я выкладываю свои скрипты и проекты для Roblox. Самая свежая версия — v3.1: ESP с синим шерифом, автоубийства, слайдеры скорости. Скрипт всегда бесплатный, а если хочешь поддержать автора — шаурма сверху доната не помешает 🥙</p>
+  <p>Привет! Здесь я выкладываю свои скрипты и проекты для Roblox. Самая свежая версия — v3.2: ESP с синим шерифом, автоубийства, телепорты, полёт. Скрипт всегда бесплатный, а если хочешь поддержать автора — шаурма сверху доната не помешает 🥙</p>
   <div class="stats">
     <div class="stat"><b id="stDays">0</b><small>дней сайту</small></div>
     <div class="stat"><b id="stViews">0</b><small>просмотров</small></div>
@@ -62,68 +62,357 @@ h2{margin-top:24px;font-size:18px}
 
 <h2>Скрипты</h2>
 <div class="card">
-  <h3>KitsuneHub v3.1 — Murder Mystery 2</h3>
-  <p>ESP: убийца красным, шериф синим, обычные зелёным. Автоубийства за шерифа и за убийцу, телепорт к игрокам, настройка цветов интерфейса. Запускать через исполнитель Lua.</p>
+  <h3>KitsuneHub v3.2 — Murder Mystery 2</h3>
+  <p>Вкладки: Игрок (полёт, NoClip, скорость), Телепорт (к игроку, за спину, внутрь, к шерифу и убийце), ESP (убийца красным, шериф синим, обычные зелёным), Настройки (цвета, сворачивание меню). Иконка в шапке — впиши свой ID картинки в начало скрипта.</p>
   <div class="row">
     <button class="btn" onclick="toggleScript()">Показать скрипт</button>
     <button class="btn btn2" onclick="copyScript()">Копировать</button>
   </div>
-  <div class="codebox" id="scriptBox">-- KitsuneHub v3.1
+  <div class="codebox" id="scriptBox">-- KitsuneHub v3.2 | MM2 | мобилка + ПК
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
 local plr = Players.LocalPlayer
-local ui = Instance.new("ScreenGui")
-ui.Name = "KitsuneHub"
-ui.Parent = plr:WaitForChild("PlayerGui")
-local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 240, 0, 260)
-frame.Position = UDim2.new(0, 20, 0.3, 0)
-frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-frame.Active = true
-frame.Draggable = true
-frame.Parent = ui
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 30)
-title.BackgroundTransparency = 1
-title.Text = "KitsuneHub v3.1"
-title.TextColor3 = Color3.fromRGB(43, 255, 74)
-title.Font = Enum.Font.GothamBold
-title.TextSize = 16
-title.Parent = frame
+local camera = workspace.CurrentCamera
+
+-- НАСТРОЙКИ
+local ICON_ID = 0 -- сюда впиши ID своей картинки (Decal), 0 = лиса-эмодзи
+local COLORS = {
+  murder = Color3.fromRGB(255, 40, 40),
+  sheriff = Color3.fromRGB(40, 120, 255),
+  innocent = Color3.fromRGB(43, 255, 74)
+}
+
+-- СОСТОЯНИЕ
 local espOn = true
 local autoSheriff = false
 local autoMurderer = false
+local flyOn = false
+local noclipOn = false
+local flySpeed = 60
+local flyUp, flyDown = false, false
+local speedMult = 1
+local selectedPlayer = nil
+
+-- ХЕЛПЕРЫ
+local function mk(class, props, parent)
+  local o = Instance.new(class)
+  for k, v in pairs(props) do o[k] = v end
+  o.Parent = parent
+  return o
+end
+local function getRoot(p)
+  local c = p.Character
+  if not c then return nil end
+  return c:FindFirstChild("HumanoidRootPart")
+end
 local function getRoles()
-  local sher, mur = nil, nil
-  for _, p in pairs(Players:GetPlayers()) do
-    local bp = p.Backpack
-    if bp then
-      if bp:FindFirstChild("Knife") then mur = p end
-      if bp:FindFirstChild("Gun") then sher = p end
-    end
-    local ch = p.Character
-    if ch then
-      if ch:FindFirstChild("Knife") then mur = p end
-      if ch:FindFirstChild("Gun") then sher = p end
+  local sher, mur
+  for _, p in ipairs(Players:GetPlayers()) do
+    if p.Character then
+      local ch = p.Character
+      local bp = p:FindFirstChild("Backpack")
+      local hasKnife = ch:FindFirstChild("Knife") or (bp and bp:FindFirstChild("Knife"))
+      local hasGun = ch:FindFirstChild("Gun") or (bp and bp:FindFirstChild("Gun"))
+      if hasKnife then mur = p end
+      if hasGun then sher = p end
     end
   end
   return sher, mur
 end
+local function useTool(name)
+  local c = plr.Character
+  if not c then return end
+  local tool = c:FindFirstChild(name)
+  if not tool then
+    local bp = plr:FindFirstChild("Backpack")
+    if bp then
+      tool = bp:FindFirstChild(name)
+      if tool then tool.Parent = c end
+    end
+  end
+  if tool then tool:Activate() end
+end
+local function clearESP()
+  for _, p in ipairs(Players:GetPlayers()) do
+    if p.Character and p.Character:FindFirstChild("kESP") then p.Character.kESP:Destroy() end
+  end
+end
+
+-- ГЛАВНОЕ ОКНО
+local ui = mk("ScreenGui", {Name = "KitsuneHub", ResetOnSpawn = false}, plr:WaitForChild("PlayerGui"))
+local frame = mk("Frame", {
+  Size = UDim2.new(0, 260, 0, 330),
+  Position = UDim2.new(0, 15, 0.2, 0),
+  BackgroundColor3 = Color3.fromRGB(18, 18, 18),
+  BorderSizePixel = 0, Active = true, Draggable = true
+}, ui)
+mk("UICorner", {CornerRadius = UDim.new(0, 12)}, frame)
+
+-- Шапка с иконкой
+local top = mk("TextButton", {Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = Color3.fromRGB(28, 28, 28), BorderSizePixel = 0, Text = ""}, frame)
+mk("UICorner", {CornerRadius = UDim.new(0, 12)}, top)
+if ICON_ID ~= 0 then
+  local icon = mk("ImageLabel", {Size = UDim2.new(0, 26, 0, 26), Position = UDim2.new(0, 7, 0, 6), BackgroundTransparency = 1, Image = "rbxassetid://" .. ICON_ID}, top)
+  mk("UICorner", {CornerRadius = UDim.new(1, 0)}, icon)
+else
+  mk("TextLabel", {Size = UDim2.new(0, 26, 0, 26), Position = UDim2.new(0, 7, 0, 6), BackgroundTransparency = 1, Text = "🦊", TextSize = 20, BackgroundColor3 = top.BackgroundColor3, BorderSizePixel = 0}, top)
+end
+mk("TextLabel", {Size = UDim2.new(1, -100, 1, 0), Position = UDim2.new(0, 40, 0, 0), BackgroundTransparency = 1, Text = "KitsuneHub v3.2", TextColor3 = Color3.fromRGB(43, 255, 74), Font = Enum.Font.GothamBold, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left}, top)
+local closeBtn = mk("TextButton", {Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(1, -34, 0, 4), BackgroundColor3 = Color3.fromRGB(120, 20, 20), Text = "X", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14}, top)
+mk("UICorner", {CornerRadius = UDim.new(1, 0)}, closeBtn)
+
+-- Перетаскивание (работает и на телефоне)
+local dragging, dragStart, startPos = false, nil, nil
+top.InputBegan:Connect(function(io)
+  if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then
+    dragging = true
+    dragStart = io.Position
+    startPos = frame.Position
+    io.Changed:Connect(function()
+      if io.UserInputState == Enum.UserInputState.End then dragging = false end
+    end)
+  end
+end)
+UIS.InputChanged:Connect(function(io)
+  if dragging and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then
+    local d = io.Position - dragStart
+    frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+  end
+end)
+
+-- Вкладки
+local tabNames = {"Игрок", "Телепорт", "ESP", "Настройки"}
+local pages = {}
+local tabBtns = {}
+local tabBar = mk("Frame", {Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0, 38), BackgroundTransparency = 1}, frame)
+local pageWrap = mk("Frame", {Size = UDim2.new(1, 0, 1, -68), Position = UDim2.new(0, 0, 0, 68), BackgroundTransparency = 1}, frame)
+for i, n in ipairs(tabNames) do
+  local b = mk("TextButton", {
+    Size = UDim2.new(0.25, -2, 1, 0), Position = UDim2.new((i - 1) * 0.25, 2, 0, 0),
+    BackgroundColor3 = Color3.fromRGB(38, 38, 38), BorderSizePixel = 0,
+    Text = n, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.Gotham, TextSize = 12
+  }, tabBar)
+  mk("UICorner", {CornerRadius = UDim.new(0, 8)}, b)
+  tabBtns[n] = b
+  pages[n] = mk("Frame", {Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Visible = false}, pageWrap)
+end
+local function showPage(name)
+  for _, n in ipairs(tabNames) do
+    pages[n].Visible = (n == name)
+    tabBtns[n].BackgroundColor3 = (n == name) and Color3.fromRGB(43, 255, 74) or Color3.fromRGB(38, 38, 38)
+    tabBtns[n].TextColor3 = (n == name) and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
+  end
+end
+for _, n in ipairs(tabNames) do
+  tabBtns[n].MouseButton1Click:Connect(function() showPage(n) end)
+end
+
+-- Кнопки на страницах
+local function mkBtn(parent, txt, y, h)
+  local b = mk("TextButton", {
+    Size = UDim2.new(1, -16, 0, h or 32), Position = UDim2.new(0, 8, 0, y),
+    BackgroundColor3 = Color3.fromRGB(38, 38, 38), BorderSizePixel = 0,
+    Text = txt, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.Gotham, TextSize = 13
+  }, parent)
+  mk("UICorner", {CornerRadius = UDim.new(0, 8)}, b)
+  return b
+end
+
+-- Вкладка ИГРОК
+local pg = pages["Игрок"]
+local bFly = mkBtn(pg, "Полёт: выкл", 6)
+bFly.MouseButton1Click:Connect(function()
+  flyOn = not flyOn
+  bFly.Text = "Полёт: " .. (flyOn and "ВКЛ" or "выкл")
+end)
+local bNoclip = mkBtn(pg, "Сквозь стены (NoClip): выкл", 42)
+bNoclip.MouseButton1Click:Connect(function()
+  noclipOn = not noclipOn
+  bNoclip.Text = "Сквозь стены (NoClip): " .. (noclipOn and "ВКЛ" or "выкл")
+end)
+local upBtn = mkBtn(pg, "Вверх (держать)", 78)
+local downBtn = mkBtn(pg, "Вниз (держать)", 114)
+upBtn.InputBegan:Connect(function(io)
+  if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then flyUp = true end
+end)
+upBtn.InputEnded:Connect(function(io)
+  if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then flyUp = false end
+end)
+downBtn.InputBegan:Connect(function(io)
+  if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then flyDown = true end
+end)
+downBtn.InputEnded:Connect(function(io)
+  if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then flyDown = false end
+end)
+local fsBox = mk("TextBox", {Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 0, 150), BackgroundColor3 = Color3.fromRGB(30, 30, 30), BorderSizePixel = 0, Text = "60", PlaceholderText = "Скорость полёта", ClearTextOnFocus = false, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.Gotham, TextSize = 13}, pg)
+fsBox:GetPropertyChangedSignal("Text"):Connect(function()
+  local n = tonumber(fsBox.Text)
+  if n then flySpeed = math.clamp(n, 1, 300) end
+end)
+mkBtn(pg, "Скорость: обычная", 184).MouseButton1Click:Connect(function()
+  speedMult = 1
+end)
+mkBtn(pg, "Скорость: x2", 220).MouseButton1Click:Connect(function()
+  speedMult = 2
+end)
+mkBtn(pg, "Скорость: x4", 256).MouseButton1Click:Connect(function()
+  speedMult = 4
+end)
+
+-- Вкладка ТЕЛЕПОРТ
+local pgT = pages["Телепорт"]
+local listLabel = mk("TextLabel", {Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0, 4), BackgroundTransparency = 1, Text = "Выбери игрока:", TextColor3 = Color3.fromRGB(43, 255, 74), Font = Enum.Font.GothamBold, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left}, pgT)
+local listFrame = mk("ScrollingFrame", {Size = UDim2.new(1, -16, 0, 110), Position = UDim2.new(0, 8, 0, 28), BackgroundColor3 = Color3.fromRGB(28, 28, 28), BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = UDim2.new(0, 0, 0, 0)}, pgT)
+mk("UICorner", {CornerRadius = UDim.new(0, 8)}, listFrame)
+local function refreshList()
+  listFrame:ClearAllChildren()
+  local y = 4
+  for _, p in ipairs(Players:GetPlayers()) do
+    if p ~= plr then
+      local b = mk("TextButton", {Size = UDim2.new(1, -8, 0, 26), Position = UDim2.new(0, 4, 0, y), BackgroundColor3 = Color3.fromRGB(38, 38, 38), BorderSizePixel = 0, Text = p.Name, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.Gotham, TextSize = 12}, listFrame)
+      mk("UICorner", {CornerRadius = UDim.new(0, 6)}, b)
+      b.MouseButton1Click:Connect(function()
+        selectedPlayer = p
+        listLabel.Text = "Выбран: " .. p.Name
+      end)
+      y = y + 30
+    end
+  end
+  listFrame.CanvasSize = UDim2.new(0, 0, 0, y)
+end
+mkBtn(pgT, "Обновить список", 142).MouseButton1Click:Connect(refreshList)
+mkBtn(pgT, "ТП к игроку", 178).MouseButton1Click:Connect(function()
+  if selectedPlayer then
+    local myRoot, tRoot = getRoot(plr), getRoot(selectedPlayer)
+    if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end
+  end
+end)
+mkBtn(pgT, "ТП за спину", 214).MouseButton1Click:Connect(function()
+  if selectedPlayer then
+    local myRoot, tRoot = getRoot(plr), getRoot(selectedPlayer)
+    if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 3) end
+  end
+end)
+mkBtn(pgT, "ТП внутрь игрока", 250).MouseButton1Click:Connect(function()
+  if selectedPlayer then
+    local myRoot, tRoot = getRoot(plr), getRoot(selectedPlayer)
+    if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame end
+  end
+end)
+mkBtn(pgT, "К шерифу", 286).MouseButton1Click:Connect(function()
+  local sher = getRoles()
+  if sher then
+    local myRoot, tRoot = getRoot(plr), getRoot(sher)
+    if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end
+  else listLabel.Text = "Шериф не найден!" end
+end)
+
+-- Вкладка ESP
+local pgE = pages["ESP"]
+local bEsp = mkBtn(pgE, "ESP: ВКЛ", 6)
+bEsp.MouseButton1Click:Connect(function()
+  espOn = not espOn
+  bEsp.Text = "ESP: " .. (espOn and "ВКЛ" or "выкл")
+  if not espOn then clearESP() end
+end)
+local bAS = mkBtn(pgE, "Автоубийство за шерифа: выкл", 42)
+bAS.MouseButton1Click:Connect(function()
+  autoSheriff = not autoSheriff
+  bAS.Text = "Автоубийство за шерифа: " .. (autoSheriff and "ВКЛ" or "выкл")
+end)
+local bAM = mkBtn(pgE, "Автоубийство за убийцу: выкл", 78)
+bAM.MouseButton1Click:Connect(function()
+  autoMurderer = not autoMurderer
+  bAM.Text = "Автоубийство за убийцу: " .. (autoMurderer and "ВКЛ" or "выкл")
+end)
+mkBtn(pgE, "К убийце", 114).MouseButton1Click:Connect(function()
+  local sher, mur = getRoles()
+  if mur then
+    local myRoot, tRoot = getRoot(plr), getRoot(mur)
+    if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end
+  else listLabel.Text = "Убийца не найден!" end
+end)
+
+-- Вкладка НАСТРОЙКИ
+local pgS = pages["Настройки"]
+local sherPal = {{"Синий", Color3.fromRGB(40, 120, 255)}, {"Жёлтый", Color3.fromRGB(255, 220, 0)}, {"Красный", Color3.fromRGB(255, 40, 40)}}
+local murPal = {{"Красный", Color3.fromRGB(255, 40, 40)}, {"Фиолетовый", Color3.fromRGB(170, 60, 255)}, {"Белый", Color3.fromRGB(255, 255, 255)}}
+local si, mi = 1, 1
+local bSh = mkBtn(pgS, "Цвет шерифа: Синий", 6)
+bSh.MouseButton1Click:Connect(function()
+  si = si % #sherPal + 1
+  COLORS.sheriff = sherPal[si][2]
+  bSh.Text = "Цвет шерифа: " .. sherPal[si][1]
+end)
+local bMu = mkBtn(pgS, "Цвет убийцы: Красный", 42)
+bMu.MouseButton1Click:Connect(function()
+  mi = mi % #murPal + 1
+  COLORS.murder = murPal[mi][2]
+  bMu.Text = "Цвет убийцы: " .. murPal[mi][1]
+end)
+local minimized = false
+mkBtn(pgS, "Свернуть меню", 78).MouseButton1Click:Connect(function()
+  minimized = true
+  frame.Size = UDim2.new(0, 260, 0, 38)
+  tabBar.Visible = false
+  pageWrap.Visible = false
+end)
+top.MouseButton1Click:Connect(function()
+  if minimized then
+    minimized = false
+    frame.Size = UDim2.new(0, 260, 0, 330)
+    tabBar.Visible = true
+    pageWrap.Visible = true
+    showPage("Игрок")
+  end
+end)
+
+-- ЗАКРЫТЬ
+closeBtn.MouseButton1Click:Connect(function()
+  flyOn, noclipOn, autoSheriff, autoMurderer, espOn = false, false, false, false, false
+  clearESP()
+  ui:Destroy()
+end)
+
+-- РАБОЧИЕ ЦИКЛЫ
+RunService.RenderStepped:Connect(function()
+  local c = plr.Character
+  local hum = c and c:FindFirstChildOfClass("Humanoid")
+  local root = c and c:FindFirstChild("HumanoidRootPart")
+  if hum then hum.WalkSpeed = 16 * speedMult end
+  if flyOn and hum and root then
+    hum:ChangeState(Enum.HumanoidStateType.Physics)
+    local v = hum.MoveDirection * flySpeed
+    if flyUp then v = v + Vector3.new(0, flySpeed, 0) end
+    if flyDown then v = v - Vector3.new(0, flySpeed, 0) end
+    root.AssemblyLinearVelocity = v
+  end
+end)
+RunService.Stepped:Connect(function()
+  if noclipOn then
+    local c = plr.Character
+    for _, part in pairs(c and c:GetDescendants() or {}) do
+      if part:IsA("BasePart") then part.CanCollide = false end
+    end
+  end
+end)
 local function applyESP()
-  for _, p in pairs(Players:GetPlayers()) do
+  local sher, mur = getRoles()
+  for _, p in ipairs(Players:GetPlayers()) do
     if p ~= plr and p.Character then
-      local hl = p.Character:FindFirstChild("kESP") or Instance.new("Highlight")
-      hl.Name = "kESP"
-      hl.FillTransparency = 0.6
-      local sher, mur = getRoles()
-      if p == mur then
-        hl.FillColor = Color3.fromRGB(255, 40, 40)
-      elseif p == sher then
-        hl.FillColor = Color3.fromRGB(40, 120, 255)
-      else
-        hl.FillColor = Color3.fromRGB(43, 255, 74)
+      local c = p.Character
+      local hl = c:FindFirstChild("kESP")
+      if not hl then
+        hl = Instance.new("Highlight")
+        hl.Name = "kESP"
+        hl.FillTransparency = 0.55
+        hl.OutlineTransparency = 0
+        hl.Parent = c
       end
-      hl.OutlineTransparency = 0
-      hl.Parent = p.Character
+      if p == mur then hl.FillColor = COLORS.murder
+      elseif p == sher then hl.FillColor = COLORS.sheriff
+      else hl.FillColor = COLORS.innocent end
     end
   end
 end
@@ -131,67 +420,30 @@ task.spawn(function()
   while true do
     if espOn then pcall(applyESP) end
     local sher, mur = getRoles()
-    if autoSheriff and sher == plr and mur and mur.Character then
-      local c = plr.Character
-      if c then
+    if autoSheriff and sher == plr and mur then
+      local myRoot, tRoot = getRoot(plr), getRoot(mur)
+      if myRoot and tRoot then
         pcall(function()
-          c:PivotTo(mur.Character.HumanoidRootPart.CFrame)
+          myRoot.CFrame = CFrame.new(tRoot.Position - tRoot.CFrame.LookVector * 3, tRoot.Position)
+          camera.CFrame = CFrame.new(camera.CFrame.Position, tRoot.Position)
         end)
+        useTool("Gun")
       end
-    end
-    if autoMurderer and mur == plr and sher and sher.Character then
-      local c = plr.Character
-      if c then
+    elseif autoMurderer and mur == plr and sher then
+      local myRoot, tRoot = getRoot(plr), getRoot(sher)
+      if myRoot and tRoot then
         pcall(function()
-          c:PivotTo(sher.Character.HumanoidRootPart.CFrame)
+          myRoot.CFrame = CFrame.new(tRoot.Position - tRoot.CFrame.LookVector * 3, tRoot.Position)
         end)
+        useTool("Knife")
       end
     end
-    task.wait(0.3)
+    task.wait(0.4)
   end
 end)
-local function mkBtn(txt, y, on)
-  local b = Instance.new("TextButton")
-  b.Size = UDim2.new(1, -20, 0, 34)
-  b.Position = UDim2.new(0, 10, 0, y)
-  b.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-  b.TextColor3 = Color3.fromRGB(255, 255, 255)
-  b.Text = txt .. (on and ": ВКЛ" or ": выкл")
-  b.Font = Enum.Font.Gotham
-  b.TextSize = 14
-  b.Parent = frame
-  return b
-end
-local b1 = mkBtn("ESP", 40, espOn)
-b1.MouseButton1Click:Connect(function()
-  espOn = not espOn
-  b1.Text = "ESP" .. (espOn and ": ВКЛ" or ": выкл")
-  if not espOn then
-    for _, p in pairs(Players:GetPlayers()) do
-      if p.Character and p.Character:FindFirstChild("kESP") then
-        p.Character.kESP:Destroy()
-      end
-    end
-  end
-end)
-local b2 = mkBtn("Автоубийство (шериф)", 82, autoSheriff)
-b2.MouseButton1Click:Connect(function()
-  autoSheriff = not autoSheriff
-  b2.Text = "Автоубийство (шериф)" .. (autoSheriff and ": ВКЛ" or ": выкл")
-end)
-local b3 = mkBtn("Автоубийство (убийца)", 124, autoMurderer)
-b3.MouseButton1Click:Connect(function()
-  autoMurderer = not autoMurderer
-  b3.Text = "Автоубийство (убийца)" .. (autoMurderer and ": ВКЛ" or ": выкл")
-end)
-local b4 = mkBtn("Скрыть меню", 166, false)
-b4.MouseButton1Click:Connect(function()
-  for i = 2, #frame:GetChildren() do
-    frame:GetChildren()[i].Visible = false
-  end
-  frame.Size = UDim2.new(0, 240, 0, 30)
-end)
-print("KitsuneHub v3.1 загружен")</div>
+refreshList()
+showPage("Игрок")
+print("KitsuneHub v3.2 загружен")</div>
 </div>
 
 <h2>Комментарии</h2>
@@ -202,146 +454,4 @@ print("KitsuneHub v3.1 загружен")</div>
     <button class="btn" onclick="addCom()">Отправить</button>
     <button class="btn btn2" id="adminBtn" onclick="adminLogin()">Войти</button>
   </div>
-  <div id="coms"></div>
-</div>
-
-<h2>Частые вопросы</h2>
-<div class="faq card">
-  <details><summary>Скрипт не запускается — что делать?</summary>
-  <p>Проверь, что копируешь код целиком, от первой строки до последней. Если в консоли ошибка Incomplete statement на строке 1 — значит, при копировании обрезалось начало кода. Скопируй заново полностью.</p></details>
-  <details><summary>Кнопка «Копировать» не срабатывает?</summary>
-  <p>Теперь у неё есть запасной способ: если браузер отказался копировать обычным путём, включается старый метод через невидимое текстовое поле. Если всё равно не работает — выдели текст в окошке вручную и скопируй.</p></details>
-  <details><summary>Как работает донат?</summary>
-  <p>Кнопка «Задонатить» открывает сбор через Т-Банк. Выбираешь порцию — одна шаурма, две или весь фастфуд — и переводишь любую сумму по ссылке.</p></details>
-  <details><summary>Скрипт безопасен?</summary>
-  <p>Я пишу и проверяю его сам, но любые сторонние скрипты в играх — на твой риск. Аккаунт могут ограничить, так что думай, где его запускать.</p></details>
-</div>
-
-<footer>kitsune.Hub © 2026 · сделано с любовью и шаурмой 🦊</footer>
-</div>
-
-<div class="modal" id="donModal" onclick="if(event.target===this)closeDonate()">
-  <div class="box">
-    <h3>Выбери порцию 🥙</h3>
-    <button class="dl-choice" onclick="goDonate()"><b>Одна шаурма</b> — 150 ₽</button>
-    <button class="dl-choice" onclick="goDonate()"><b>Две шаурмы</b> — 300 ₽</button>
-    <button class="dl-choice" onclick="goDonate()"><b>Весь фастфуд</b> — 1000 ₽</button>
-    <button class="btn btn2" style="width:100%;margin-top:8px" onclick="closeDonate()">Закрыть</button>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
-
-<script>
-var START = new Date(2026, 11, 14);
-var DONATE_URL = "https://t.tb.ru/pm_short/5ZAneu9FSgK";
-
-function st(key, def) {
-  try { var v = localStorage.getItem(key); return v === null ? def : parseInt(v, 10); }
-  catch (e) { return def; }
-}
-function stSet(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
-
-function toast(t) {
-  var el = document.getElementById("toast");
-  el.textContent = t;
-  el.style.display = "block";
-  setTimeout(function () { el.style.display = "none"; }, 1800);
-}
-
-function initStats() {
-  var days = Math.floor((Date.now() - START.getTime()) / 86400000);
-  if (days < 0) days = 0;
-  document.getElementById("stDays").textContent = days;
-  var views = st("k_views", 0) + 1;
-  stSet("k_views", views);
-  document.getElementById("stViews").textContent = views;
-  document.getElementById("stLikes").textContent = st("k_likes", 0);
-}
-function like() {
-  var l = st("k_likes", 0) + 1;
-  stSet("k_likes", l);
-  document.getElementById("stLikes").textContent = l;
-  toast("Спасибо за лайк!");
-}
-
-function openDonate() { document.getElementById("donModal").style.display = "flex"; }
-function closeDonate() { document.getElementById("donModal").style.display = "none"; }
-function goDonate() { closeDonate(); window.open(DONATE_URL, "_blank"); }
-
-function toggleScript() {
-  var b = document.getElementById("scriptBox");
-  var open = b.style.display === "block";
-  b.style.display = open ? "none" : "block";
-}
-
-function copyText(txt) {
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(txt).catch(function () { fallbackCopy(txt); });
-  } else { fallbackCopy(txt); }
-}
-function fallbackCopy(txt) {
-  var ta = document.createElement("textarea");
-  ta.value = txt;
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.focus();
-  ta.select();
-  try { document.execCommand("copy"); } catch (e) {}
-  document.body.removeChild(ta);
-}
-function copyScript() {
-  copyText(document.getElementById("scriptBox").textContent);
-  toast("Скрипт скопирован!");
-}
-
-function getComs() { try { return JSON.parse(localStorage.getItem("k_coms") || "[]"); } catch (e) { return []; } }
-function saveComs(c) { try { localStorage.setItem("k_coms", JSON.stringify(c)); } catch (e) {} }
-var isAdmin = false;
-
-function renderComs() {
-  var box = document.getElementById("coms");
-  var coms = getComs();
-  box.innerHTML = "";
-  for (var i = coms.length - 1; i >= 0; i--) {
-    var d = document.createElement("div");
-    d.className = "com";
-    var del = isAdmin ? '<button onclick="delCom(' + i + ')">удалить</button>' : "";
-    d.innerHTML = del + '<span class="who"></span> <span class="when"></span><br>';
-    d.querySelector(".who").textContent = coms[i].n;
-    d.querySelector(".when").textContent = coms[i].t;
-    d.appendChild(document.createTextNode(coms[i].m));
-    box.appendChild(d);
-  }
-}
-function addCom() {
-  var n = document.getElementById("nick").value.trim() || "аноним";
-  var m = document.getElementById("msg").value.trim();
-  if (!m) { toast("Напиши что-нибудь!"); return; }
-  var c = getComs();
-  c.push({ n: n, m: m, t: new Date().toLocaleString("ru-RU") });
-  saveComs(c);
-  document.getElementById("msg").value = "";
-  renderComs();
-  toast("Отправлено!");
-}
-function delCom(i) {
-  var c = getComs();
-  c.splice(i, 1);
-  saveComs(c);
-  renderComs();
-}
-function adminLogin() {
-  var p = prompt("Пароль админа:");
-  if (p === "kitsune") {
-    isAdmin = true;
-    renderComs();
-    toast("Режим админа включён");
-  }
-}
-
-initStats();
-renderComs();
-</script>
-</body>
-</html>
+  <div 
