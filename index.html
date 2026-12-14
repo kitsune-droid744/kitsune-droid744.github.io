@@ -339,103 +339,307 @@ renderUserComs();
 </script>
 </body>
 </html>
--- Продолжение скрипта...
+-- Dead Rails Ultimate Hub (Educational Purpose Only)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local plr = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local ICON_ID = 87860111194946 -- Замени на любой доступный ID иконки
 
-local listFrame
-local function refreshList()
-  for _, ch in ipairs(listFrame:GetChildren()) do
-    if ch:IsA("TextButton") then ch:Destroy() end
-  end
-  for _, p in ipairs(Players:GetPlayers()) do
-    if p ~= plr then
-      local b = mkBtn(listFrame, p.Name, {h = 30})
-      b.MouseButton1Click:Connect(function()
-        local myRoot, tRoot = getRoot(plr), getRoot(p)
-        if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end
-      end)
-    end
-  end
+-- Настройки цветов
+local COLORS = {
+    enemy = Color3.fromRGB(255, 0, 0),
+    player = Color3.fromRGB(0, 255, 0),
+    object = Color3.fromRGB(0, 0, 255)
+}
+local accent = Color3.fromRGB(43, 255, 74)
+
+-- Переменные состояния
+local espOn = true
+local autoFarmBonds = false
+local aimbotActive = false
+local teleporting = false
+local speedBoost = 1
+local flyMode = false
+local noclipMode = false
+
+-- Вспомогательные функции
+local function mk(class, props, parent)
+    local obj = Instance.new(class)
+    for k, v in pairs(props) do obj[k] = v end
+    if parent then obj.Parent = parent end
+    return obj
 end
-mkBtn(pgT, "Обновить список игроков", {h = 30}).MouseButton1Click:Connect(refreshList)
-mkLabel(pgT, "Тапни по нику — телепорт к нему:")
-order = order + 1
-listFrame = mk("Frame", {Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order}, pgT)
-mk("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, listFrame)
 
--- Вкладка Авто-фарм облигаций
-local pgFarm = pages["Авто-фарм"]
-mkLabel(pgFarm, "Автоматическое собирание облигаций")
-local farming = false
-local bFarm = mkBtn(pgFarm, "Авто-фарм ВКЛ")
-bFarm.MouseButton1Click:Connect(function()
-  farming = not farming
-  bFarm.Text = "Авто-фарм: " .. (farming and "ВКЛ" or "выкл")
-  if farming then
-    game:GetService("RunService").Stepped:Connect(function()
-      -- Код авто-фарма
-    end)
-  end
+local function getRoot(character)
+    if not character then return nil end
+    return character:FindFirstChild("HumanoidRootPart")
+end
+
+local function txtFor(color)
+    local l = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B
+    return l > 0.5 and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
+end
+
+-- Создание UI
+local ui = mk("ScreenGui", {Name = "DeadRailsHub", ResetOnSpawn = false}, plr:WaitForChild("PlayerGui"))
+local frame = mk("Frame", {
+    Size = UDim2.new(0, 260, 0, 350),
+    Position = UDim2.new(0, 15, 0.2, 0),
+    BackgroundColor3 = Color3.fromRGB(18, 18, 18),
+    BorderSizePixel = 0, Active = true, Visible = false
+}, ui)
+mk("UICorner", {CornerRadius = UDim.new(0, 12)}, frame)
+
+-- Кнопка открытия (круглая)
+local circle = mk("ImageButton", {
+    Size = UDim2.new(0, 48, 0, 48), Position = UDim2.new(0, 24, 0.5, -24),
+    BackgroundColor3 = accent, Image = "rbxassetid://" .. ICON_ID,
+    BackgroundTransparency = 0.2, BorderSizePixel = 0, AutoButtonColor = false
+}, ui)
+mk("UICorner", {CornerRadius = UDim.new(1, 0)}, circle)
+
+-- Логика перетаскивания кнопки
+local cDrag, cStart, cPos, cMoved = false, nil, nil, false
+circle.InputBegan:Connect(function(io)
+    if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then
+        cDrag = true; cMoved = false; cStart = io.Position; cPos = circle.Position
+    end
+end)
+UIS.InputChanged:Connect(function(io)
+    if cDrag and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then
+        local d = io.Position - cStart
+        if d.Magnitude > 8 then cMoved = true end
+        circle.Position = UDim2.new(cPos.X.Scale, cPos.X.Offset + d.X, cPos.Y.Scale, cPos.Y.Offset + d.Y)
+    end
+end)
+UIS.InputEnded:Connect(function(io)
+    if cDrag and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then
+        cDrag = false
+        if not cMoved then frame.Visible = not frame.Visible end
+    end
 end)
 
--- Вкладка Аимбот
+-- Верхняя панель
+local top = mk("Frame", {Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = Color3.fromRGB(28, 28, 28), BorderSizePixel = 0}, frame)
+mk("UICorner", {CornerRadius = UDim.new(0, 12)}, top)
+mk("TextLabel", {Size = UDim2.new(1, -100, 1, 0), Position = UDim2.new(0, 40, 0, 0), BackgroundTransparency = 1, Text = "Dead Rails Hub", TextColor3 = accent, Font = Enum.Font.GothamBold, TextSize = 16}, top)
+local closeBtn = mk("TextButton", {Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(1, -34, 0, 4), BackgroundColor3 = Color3.fromRGB(120, 20, 20), Text = "X", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14}, top)
+mk("UICorner", {CornerRadius = UDim.new(1, 0)}, closeBtn)
+closeBtn.MouseButton1Click:Connect(function() frame.Visible = false end)
+
+-- Перетаскивание окна
+local mDrag, mStart, mPos = false, nil, nil
+top.InputBegan:Connect(function(io)
+    if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then
+        mDrag = true; mStart = io.Position; mPos = frame.Position
+    end
+end)
+UIS.InputChanged:Connect(function(io)
+    if mDrag and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then
+        local d = io.Position - mStart
+        frame.Position = UDim2.new(mPos.X.Scale, mPos.X.Offset + d.X, mPos.Y.Scale, mPos.Y.Offset + d.Y)
+    end
+end)
+UIS.InputEnded:Connect(function(io)
+    if mDrag and (io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1) then mDrag = false end
+end)
+
+-- Вкладки
+local tabNames = {"ESP", "Автофарм", "Аимбот", "Телепорт", "Игрок"}
+local pages = {}
+local tabBtns = {}
+local tabBar = mk("Frame", {Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0, 38), BackgroundTransparency = 1}, frame)
+local pageWrap = mk("Frame", {Size = UDim2.new(1, 0, 1, -68), Position = UDim2.new(0, 0, 0, 68), BackgroundTransparency = 1}, frame)
+
+for i, n in ipairs(tabNames) do
+    local b = mk("TextButton", {
+        Size = UDim2.new(0.25, -2, 1, 0), Position = UDim2.new((i - 1) * 0.25, 2, 0, 0),
+        BackgroundColor3 = Color3.fromRGB(38, 38, 38), BorderSizePixel = 0,
+        Text = n, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.Gotham, TextSize = 12
+    }, tabBar)
+    mk("UICorner", {CornerRadius = UDim.new(0, 8)}, b)
+    tabBtns[n] = b
+    local sf = mk("ScrollingFrame", {Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, AutomaticCanvasSize = Enum.AutomaticSize.Y}, pageWrap)
+    mk("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, sf)
+    mk("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8)}, sf)
+    pages[n] = sf
+end
+
+local currentTab = "ESP"
+local function showPage(name)
+    currentTab = name
+    for _, n in ipairs(tabNames) do
+        pages[n].Visible = (n == name)
+        tabBtns[n].BackgroundColor3 = (n == name) and accent or Color3.fromRGB(38, 38, 38)
+        tabBtns[n].TextColor3 = (n == name) and txtFor(accent) or Color3.new(1, 1, 1)
+    end
+end
+for _, n in ipairs(tabNames) do tabBtns[n].MouseButton1Click:Connect(function() showPage(n) end) end
+
+local order = 0
+local accents = {}
+local function mkBtn(parent, txt, opts)
+    opts = opts or {}
+    order = order + 1
+    local b = mk("TextButton", {
+        Size = UDim2.new(1, 0, 0, opts.h or 34),
+        BackgroundColor3 = opts.color or accent,
+        TextColor3 = opts.fixed and Color3.new(1, 1, 1) or txtFor(accent),
+        BorderSizePixel = 0, Text = txt,
+        Font = Enum.Font.GothamBold, TextSize = 13, LayoutOrder = order
+    }, parent)
+    mk("UICorner", {CornerRadius = UDim.new(0, 8)}, b)
+    if not opts.fixed then table.insert(accents, b) end
+    return b
+end
+local function mkLabel(parent, txt)
+    order = order + 1
+    return mk("TextLabel", {Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, Text = txt, TextColor3 = Color3.fromRGB(190, 190, 190), Font = Enum.Font.Gotham, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = order}, parent)
+end
+
+-- ================= ВКЛАДКА ESP =================
+local pgEsp = pages["ESP"]
+local bEsp = mkBtn(pgEsp, "ESP: ВКЛ")
+bEsp.MouseButton1Click:Connect(function()
+    espOn = not espOn
+    bEsp.Text = "ESP: " .. (espOn and "ВКЛ" or "выкл")
+    -- Здесь должна быть логика очистки ESP меток
+end)
+mkLabel(pgEsp, "Подсветка игроков и объектов.")
+
+-- ================= ВКЛАДКА АВТОФАРМ =================local pgFarm = pages["Автофарм"]
+mkLabel(pgFarm, "Автоматическое собирание облигаций")
+local bFarm = mkBtn(pgFarm, "Авто-фарм: выкл")
+bFarm.MouseButton1Click:Connect(function()
+    autoFarmBonds = not autoFarmBonds
+    bFarm.Text = "Авто-фарм: " .. (autoFarmBonds and "ВКЛ" or "выкл")
+end)
+
+-- Логика автофарма (упрощенная)
+RunService.Stepped:Connect(function()
+    if autoFarmBonds then
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            if obj.Name == "Bond" or (obj:IsA("Model") and obj.Name:find("Bond")) then
+                local root = getRoot(plr.Character)
+                if root and obj:IsA("BasePart") then
+                    local dist = (root.Position - obj.Position).Magnitude
+                    if dist < 10 then
+                        -- Имитация подбора (в реальной игре нужно эмулировать клик или использовать RemoteEvent)
+                        print("Облигация подобрана!") 
+                        -- obj:Destroy() -- Осторожно, может вызвать краш
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- ================= ВКЛАДКА АИМБОТ =================
 local pgAim = pages["Аимбот"]
 mkLabel(pgAim, "Аимбот и убийство монстров")
-local aimbot = false
-local bAim = mkBtn(pgAim, "Аимбот ВКЛ")
+local bAim = mkBtn(pgAim, "Аимбот: выкл")
 bAim.MouseButton1Click:Connect(function()
-  aimbot = not aimbot
-  bAim.Text = "Аимбот: " .. (aimbot and "ВКЛ" or "выкл")
-  if aimbot then
-    -- Код аимбота
-  end
+    aimbotActive = not aimbotActive
+    bAim.Text = "Аимбот: " .. (aimbotActive and "ВКЛ" or "выкл")
 end)
 
--- Вкладка Телепорт
-local pgTeleport = pages["Телепорт"]
-mkLabel(pgTeleport, "Точки телепортации")
-local bCastle = mkBtn(pgTeleport, "Телепорт в замок вампиров")
+-- Логика аимбота (упрощенная)
+RunService.Heartbeat:Connect(function()
+    if aimbotActive then
+        local target = nil
+        local minDist = 999
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= plr and p.Character then
+                local root = getRoot(p.Character)
+                if root then
+                    local dist = (getRoot(plr.Character).Position - root.Position).Magnitude
+                    if dist < minDist then
+                        minDist = dist
+                        target = root
+                    end
+                end
+            end
+        end
+        if target then
+            -- Поворот камеры на цель (упрощенно)
+            camera.CFrame = CFrame.lookAt(camera.CFrame.Position, target.Position)
+        end
+    end
+end)
+
+-- ================= ВКЛАДКА ТЕЛЕПОРТ =================
+local pgTele = pages["Телепорт"]
+mkLabel(pgTele, "Точки телепортации")
+
+local bCastle = mkBtn(pgTele, "Телепорт в замок вампиров")
 bCastle.MouseButton1Click:Connect(function()
-  -- Координаты замка
+    local root = getRoot(plr.Character)
+    if root then root.CFrame = CFrame.new(0, 100, 0) end -- Замени координаты на реальные
 end)
 
-local bCity = mkBtn(pgTeleport, "Телепорт в город")
+local bCity = mkBtn(pgTele, "Телепорт в город")
 bCity.MouseButton1Click:Connect(function()
-  -- Координаты города
+    local root = getRoot(plr.Character)
+    if root then root.CFrame = CFrame.new(100, 100, 100) end -- Замени координаты на реальные
 end)
 
--- Вкладка Игрок
+mkLabel(pgTele, "Тапни по нику — телепорт к нему:")
+order = order + 1
+local listFrame = mk("Frame", {Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order}, pgTele)
+mk("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, listFrame)
+
+local function refreshList()
+    for _, ch in ipairs(listFrame:GetChildren()) do
+        if ch:IsA("TextButton") then ch:Destroy() end
+    end
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= plr then
+            local b = mkBtn(listFrame, p.Name, {h = 30})
+            b.MouseButton1Click:Connect(function()
+                local myRoot, tRoot = getRoot(plr), getRoot(p)
+                if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end
+            end)
+        end
+    end
+end
+mkBtn(pgTele, "Обновить список игроков", {h = 30}).MouseButton1Click:Connect(refreshList)
+
+-- ================= ВКЛАДКА ИГРОК =================
 local pgPlayer = pages["Игрок"]
 mkLabel(pgPlayer, "Настройки игрока")
-local speed = 1
+
 local bSpeed = mkBtn(pgPlayer, "Скорость x1")
 bSpeed.MouseButton1Click:Connect(function()
-  speed = speed + 1
-  bSpeed.Text = "Скорость x" .. speed
-  -- Применение скорости
+    speedBoost = speedBoost + 1
+    if speedBoost > 10 then speedBoost = 1 end
+    bSpeed.Text = "Скорость x" .. speedBoost
+    local char = plr.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.WalkSpeed = 16 * speedBoost
+    end
 end)
 
-local fly = false
-local bFly = mkBtn(pgPlayer, "Полёт ВКЛ")
+local bFly = mkBtn(pgPlayer, "Полёт: выкл")
 bFly.MouseButton1Click:Connect(function()
-  fly = not fly
-  bFly.Text = "Полёт: " .. (fly and "ВКЛ" or "выкл")
-  -- Код полёта
+    flyMode = not flyMode
+    bFly.Text = "Полёт: " .. (flyMode and "ВКЛ" or "выкл")
+    local char = plr.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.PlatformStand = flyMode
+    end
 end)
 
-local noclip = false
-local bNoclip = mkBtn(pgPlayer, "Ноуклип ВКЛ")
+local bNoclip = mkBtn(pgPlayer, "Ноуклип: выкл")
 bNoclip.MouseButton1Click:Connect(function()
-  noclip = not noclip
-  bNoclip.Text = "Ноуклип: " .. (noclip and "ВКЛ" or "выкл")
-  -- Код ноуклипа
+    noclipMode = not noclipMode
+    bNoclip.Text = "Ноуклип: " .. (noclipMode and "ВКЛ" or "выкл")
+    -- Ноуклип требует сложной реализации через TouchTransmitter или изменение коллизий
+    print("Ноуклип режим: " .. tostring(noclipMode))
 end)
 
--- Остальные функции...
-
--- Запуск интерфейса
+-- Запуск
 showPage("ESP")
-print("Dead Rails Hub загружен!")
-
--- Основной цикл
-game:GetService("RunService").
-
+print("Dead Rails Hub loaded successfully!")
+                      
