@@ -339,3 +339,103 @@ renderUserComs();
 </script>
 </body>
 </html>
+-- Продолжение скрипта...
+
+local listFrame
+local function refreshList()
+  for _, ch in ipairs(listFrame:GetChildren()) do
+    if ch:IsA("TextButton") then ch:Destroy() end
+  end
+  for _, p in ipairs(Players:GetPlayers()) do
+    if p ~= plr then
+      local b = mkBtn(listFrame, p.Name, {h = 30})
+      b.MouseButton1Click:Connect(function()
+        local myRoot, tRoot = getRoot(plr), getRoot(p)
+        if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) end
+      end)
+    end
+  end
+end
+mkBtn(pgT, "Обновить список игроков", {h = 30}).MouseButton1Click:Connect(refreshList)
+mkLabel(pgT, "Тапни по нику — телепорт к нему:")
+order = order + 1
+listFrame = mk("Frame", {Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order}, pgT)
+mk("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, listFrame)
+
+-- Вкладка Авто-фарм облигаций
+local pgFarm = pages["Авто-фарм"]
+mkLabel(pgFarm, "Автоматическое собирание облигаций")
+local farming = false
+local bFarm = mkBtn(pgFarm, "Авто-фарм ВКЛ")
+bFarm.MouseButton1Click:Connect(function()
+  farming = not farming
+  bFarm.Text = "Авто-фарм: " .. (farming and "ВКЛ" or "выкл")
+  if farming then
+    game:GetService("RunService").Stepped:Connect(function()
+      -- Код авто-фарма
+    end)
+  end
+end)
+
+-- Вкладка Аимбот
+local pgAim = pages["Аимбот"]
+mkLabel(pgAim, "Аимбот и убийство монстров")
+local aimbot = false
+local bAim = mkBtn(pgAim, "Аимбот ВКЛ")
+bAim.MouseButton1Click:Connect(function()
+  aimbot = not aimbot
+  bAim.Text = "Аимбот: " .. (aimbot and "ВКЛ" or "выкл")
+  if aimbot then
+    -- Код аимбота
+  end
+end)
+
+-- Вкладка Телепорт
+local pgTeleport = pages["Телепорт"]
+mkLabel(pgTeleport, "Точки телепортации")
+local bCastle = mkBtn(pgTeleport, "Телепорт в замок вампиров")
+bCastle.MouseButton1Click:Connect(function()
+  -- Координаты замка
+end)
+
+local bCity = mkBtn(pgTeleport, "Телепорт в город")
+bCity.MouseButton1Click:Connect(function()
+  -- Координаты города
+end)
+
+-- Вкладка Игрок
+local pgPlayer = pages["Игрок"]
+mkLabel(pgPlayer, "Настройки игрока")
+local speed = 1
+local bSpeed = mkBtn(pgPlayer, "Скорость x1")
+bSpeed.MouseButton1Click:Connect(function()
+  speed = speed + 1
+  bSpeed.Text = "Скорость x" .. speed
+  -- Применение скорости
+end)
+
+local fly = false
+local bFly = mkBtn(pgPlayer, "Полёт ВКЛ")
+bFly.MouseButton1Click:Connect(function()
+  fly = not fly
+  bFly.Text = "Полёт: " .. (fly and "ВКЛ" or "выкл")
+  -- Код полёта
+end)
+
+local noclip = false
+local bNoclip = mkBtn(pgPlayer, "Ноуклип ВКЛ")
+bNoclip.MouseButton1Click:Connect(function()
+  noclip = not noclip
+  bNoclip.Text = "Ноуклип: " .. (noclip and "ВКЛ" or "выкл")
+  -- Код ноуклипа
+end)
+
+-- Остальные функции...
+
+-- Запуск интерфейса
+showPage("ESP")
+print("Dead Rails Hub загружен!")
+
+-- Основной цикл
+game:GetService("RunService").
+
